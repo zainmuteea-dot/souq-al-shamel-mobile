@@ -48,7 +48,7 @@ export function BottomNav() {
   );
 }
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string | undefined; action?: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 bg-primary px-4 pt-[calc(env(safe-area-inset-top)+0.9rem)] pb-4 text-primary-foreground">
       <div className="mx-auto grid max-w-md grid-cols-[minmax(0,1fr)_auto] items-center gap-3">

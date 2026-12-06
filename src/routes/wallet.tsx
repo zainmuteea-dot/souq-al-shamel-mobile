@@ -108,8 +108,8 @@ function TopupForm({ userId, onDone }: { userId: string; onDone: () => void }) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     const amount = Number(f.amount);
-    if (!proof || !Number.isFinite(amount) || amount <= 0) return toast.error("أدخل مبلغًا صحيحًا وأرفق صورة الإيصال.");
-    if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type)) return toast.error("الإيصال يجب أن يكون صورة JPG أو PNG أو WebP.");
+    if (!proof || !Number.isFinite(amount) || amount <= 0) { toast.error("أدخل مبلغًا صحيحًا وأرفق صورة الإيصال."); return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(proof.type)) { toast.error("الإيصال يجب أن يكون صورة JPG أو PNG أو WebP."); return; }
     setBusy(true);
     const ext = proof.type === "image/png" ? "png" : proof.type === "image/jpeg" ? "jpg" : "webp";
     const path = `${userId}/${crypto.randomUUID()}.${ext}`;
@@ -117,13 +117,13 @@ function TopupForm({ userId, onDone }: { userId: string; onDone: () => void }) {
     const up = await sb.storage.from("wallet-transfer-proofs").upload(path, proof, { contentType: proof.type, upsert: false });
     if (up.error) {
       setBusy(false);
-      return toast.error("تعذر رفع الإيصال.");
+      { toast.error("تعذر رفع الإيصال."); return; }
     }
     const { error } = await sb.from("wallet_topup_requests").insert({ user_id: userId, amount, currency: "YER", payment_method: f.method.trim(), sender_phone: f.phone.trim(), note: f.note.trim() || null, proof_path: path, status: "pending_review" });
     setBusy(false);
     if (error) {
       await sb.storage.from("wallet-transfer-proofs").remove([path]);
-      return toast.error("تعذر إرسال طلب الشحن.");
+      { toast.error("تعذر إرسال طلب الشحن."); return; }
     }
     toast.success("تم استلام طلب الشحن. سيُضاف الرصيد بعد اعتماده.");
     setF({ amount: "", method: "", phone: "", note: "" });

@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, ShoppingCart, Package, Wallet, Store, User } from "lucide-react";
+import { Home, ShoppingCart, Package, Store, User } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
@@ -8,10 +8,9 @@ import { cn } from "@/lib/utils";
 
 const tabs = [
   { to: "/", label: "الرئيسية", icon: Home },
+  { to: "/stores", label: "المتجر", icon: Store },
   { to: "/cart", label: "السلة", icon: ShoppingCart },
-  { to: "/orders", label: "طلباتي", icon: Package },
-  { to: "/wallet", label: "المحفظة", icon: Wallet },
-  { to: "/merchant", label: "التاجر", icon: Store },
+  { to: "/account", label: "حسابي", icon: User },
 ] as const;
 
 export function BottomNav() {
@@ -20,23 +19,24 @@ export function BottomNav() {
   const count = items.reduce((n, i) => n + i.quantity, 0);
   if (path === "/account") return null;
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <ul className="mx-auto grid max-w-md grid-cols-5">
+    <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t-4 border-brand-orange bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(0,0,0,0.15)]">
+      <ul className="mx-auto grid max-w-md grid-cols-4">
         {tabs.map(({ to, label, icon: Icon }) => {
-          const active = to === "/" ? path === "/" || path.startsWith("/store") : path.startsWith(to);
+          const active =
+            to === "/" ? path === "/" : to === "/stores" ? path.startsWith("/stores") || path.startsWith("/store/") : path.startsWith(to);
           return (
             <li key={to}>
               <Link
                 to={to}
                 className={cn(
-                  "relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold",
-                  active ? "text-primary" : "text-muted-foreground",
+                  "relative flex flex-col items-center gap-1 py-2.5 text-xs font-bold",
+                  active ? "text-brand-orange" : "text-brand-ink",
                 )}
               >
-                <Icon className="size-5" aria-hidden />
+                <Icon className="size-6" aria-hidden />
                 {label}
                 {to === "/cart" && count > 0 && (
-                  <span className="absolute top-1 left-1/2 ml-2 min-w-5 rounded-full bg-secondary px-1 text-center text-[10px] text-secondary-foreground">
+                  <span className="absolute top-1 left-1/2 ml-2 min-w-5 rounded-full bg-brand-orange px-1 text-center text-[10px] text-white">
                     {count}
                   </span>
                 )}

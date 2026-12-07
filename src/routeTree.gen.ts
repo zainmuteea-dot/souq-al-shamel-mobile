@@ -14,6 +14,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as MerchantRouteImport } from './routes/merchant'
 import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as StoresRouteImport } from './routes/stores'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as StoreStoreIdRouteImport } from './routes/store/$storeId'
 
@@ -42,6 +43,11 @@ const OrdersRoute = OrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StoresRoute = StoresRouteImport.update({
+  id: '/stores',
+  path: '/stores',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/merchant': typeof MerchantRoute
   '/orders': typeof OrdersRoute
+  '/stores': typeof StoresRoute
   '/wallet': typeof WalletRoute
   '/store/$storeId': typeof StoreStoreIdRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/merchant': typeof MerchantRoute
   '/orders': typeof OrdersRoute
+  '/stores': typeof StoresRoute
   '/wallet': typeof WalletRoute
   '/store/$storeId': typeof StoreStoreIdRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/merchant': typeof MerchantRoute
   '/orders': typeof OrdersRoute
+  '/stores': typeof StoresRoute
   '/wallet': typeof WalletRoute
   '/store/$storeId': typeof StoreStoreIdRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/merchant'
     | '/orders'
+    | '/stores'
     | '/wallet'
     | '/store/$storeId'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/merchant'
     | '/orders'
+    | '/stores'
     | '/wallet'
     | '/store/$storeId'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/merchant'
     | '/orders'
+    | '/stores'
     | '/wallet'
     | '/store/$storeId'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   MerchantRoute: typeof MerchantRoute
   OrdersRoute: typeof OrdersRoute
+  StoresRoute: typeof StoresRoute
   WalletRoute: typeof WalletRoute
   StoreStoreIdRoute: typeof StoreStoreIdRoute
 }
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stores': {
+      id: '/stores'
+      path: '/stores'
+      fullPath: '/stores'
+      preLoaderRoute: typeof StoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wallet': {
       id: '/wallet'
       path: '/wallet'
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   MerchantRoute: MerchantRoute,
   OrdersRoute: OrdersRoute,
+  StoresRoute: StoresRoute,
   WalletRoute: WalletRoute,
   StoreStoreIdRoute: StoreStoreIdRoute,
 }

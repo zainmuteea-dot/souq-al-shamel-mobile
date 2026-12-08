@@ -17,7 +17,8 @@ export function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { items } = useCart();
   const count = items.reduce((n, i) => n + i.quantity, 0);
-  if (path === "/account") return null;
+  // الرئيسية تعرض شريطها السفلي الخاص
+  if (path === "/account" || path === "/") return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t-4 border-brand-orange bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(0,0,0,0.15)]">
       <ul className="mx-auto grid max-w-md grid-cols-4">

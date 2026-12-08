@@ -23,30 +23,70 @@ function CartPage() {
   const [busy, setBusy] = useState(false);
   const totals = cartTotals(items);
 
+  function orderErrorMessage(message: string, title: string): string {
+    const m = message.toLowerCase();
+    if (m.includes("insufficient stock")) return `الكمية غير متوفرة: ${title}`;
+    if (m.includes("product unavailable")) return `المنتج لم يعد متاحًا: ${title}`;
+    if (m.includes("sign in required") || m.includes("jwt") || m.includes("permission denied"))
+      return "انتهت جلستك، سجّل الدخول مرة ثانية ثم أعد الطلب.";
+    if (m.includes("invalid order details")) return "راجع بيانات التوصيل: الاسم والجوال والمدينة والعنوان.";
+    return `تعذر طلب: ${title} (${message})`;
+  }
+
+  function validate(): string | null {
+    const name = form.name.trim();
+    const phone = form.phone.trim();
+    const city = form.city.trim();
+    const address = form.address.trim();
+    if (name.length < 2 || name.length > 100) return "اكتب الاسم الكامل (حرفين على الأقل).";
+    if (phone.length < 7 || phone.length > 24) return "اكتب رقم جوال صحيح (7 أرقام على الأقل).";
+    if (city.length < 2 || city.length > 80) return "اكتب اسم المدينة.";
+    if (address.length < 5 || address.length > 300) return "اكتب عنوان التوصيل بالتفصيل (5 أحرف على الأقل).";
+    return null;
+  }
+
   async function placeOrder(e: FormEvent) {
     e.preventDefault();
     if (!user) return;
+    const invalid = validate();
+    if (invalid) {
+      toast.error(invalid);
+      return;
+    }
     setBusy(true);
     let failed = 0;
-    // The database creates one order per product, so each cart line is sent on its own.
-    for (const item of items) {
-      const { error } = await supabase().rpc("merchant_create_order", {
-        _product_id: item.productId,
-        _quantity: item.quantity,
-        _customer_name: form.name.trim(),
-        _customer_phone: form.phone.trim(),
-        _customer_city: (form.city || item.storeCity || "").trim(),
-        _delivery_address: form.address.trim(),
-      });
-      if (error) {
-        failed++;
-        toast.error(error.message.includes("insufficient stock") ? `الكمية غير متوفرة: ${item.title}` : `تعذر طلب: ${item.title}`);
-      } else remove(item.productId);
+    try {
+      // Make sure the session is still valid before sending the order.
+      const { data: sessionData } = await supabase().auth.getSession();
+      if (!sessionData.session) {
+        toast.error("انتهت جلستك، سجّل الدخول مرة ثانية ثم أعد الطلب.");
+        return;
+      }
+      // The database creates one order per product, so each cart line is sent on its own.
+      for (const item of [...items]) {
+        const { error } = await supabase().rpc("merchant_create_order", {
+          _product_id: item.productId,
+          _quantity: item.quantity,
+          _customer_name: form.name.trim(),
+          _customer_phone: form.phone.trim(),
+          _customer_city: form.city.trim(),
+          _delivery_address: form.address.trim(),
+        });
+        if (error) {
+          failed++;
+          console.error("merchant_create_order failed", error);
+          toast.error(orderErrorMessage(error.message ?? "", item.title));
+        } else remove(item.productId);
+      }
+      if (!failed) toast.success("تم إرسال طلبك! تابعه من صفحة طلباتي.");
+    } catch (err) {
+      console.error(err);
+      toast.error("تعذر الاتصال بالخادم، تأكد من الإنترنت وحاول مرة ثانية.");
+    } finally {
+      setBusy(false);
+      void qc.invalidateQueries({ queryKey: ["my-orders"] });
+      void qc.invalidateQueries({ queryKey: ["marketplace"] });
     }
-    setBusy(false);
-    void qc.invalidateQueries({ queryKey: ["my-orders"] });
-    void qc.invalidateQueries({ queryKey: ["marketplace"] });
-    if (!failed) toast.success("تم إرسال طلبك! تابعه من صفحة طلباتي.");
   }
 
   return (

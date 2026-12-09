@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, ProductImage, Screen, SignInPrompt } from "@/components/app-shell";
@@ -9,6 +9,14 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { money } from "@/lib/format";
 import { pageHead } from "@/lib/meta";
+import {
+  emptyCartCustomer,
+  loadCartCustomer,
+  mergeUntouchedCustomer,
+  readCartCustomer,
+  saveCartCustomer,
+  type CartCustomer,
+} from "@/lib/cart-customer";
 
 export const Route = createFileRoute("/cart")({
   head: () => pageHead("السلة", "راجع سلتك وأرسل طلبك."),
@@ -19,8 +27,28 @@ function CartPage() {
   const { items, setQty, remove } = useCart();
   const { user } = useAuth();
   const qc = useQueryClient();
-  const [form, setForm] = useState({ name: "", phone: "", city: "", address: "" });
+  const [form, setForm] = useState<CartCustomer>({ ...emptyCartCustomer });
   const [busy, setBusy] = useState(false);
+  const edited = useRef(new Set<keyof CartCustomer>());
+
+  // Fill delivery details automatically from the customer's account and previous orders.
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    const apply = (data: CartCustomer) => {
+      if (active) setForm((current) => mergeUntouchedCustomer(current, data, edited.current));
+    };
+    apply(readCartCustomer(user.id));
+    void loadCartCustomer(user.id).then(apply).catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  function updateField(field: keyof CartCustomer, value: string) {
+    edited.current.add(field);
+    setForm((f) => ({ ...f, [field]: value }));
+  }
   const totals = cartTotals(items);
 
   function orderErrorMessage(message: string, title: string): string {
@@ -78,6 +106,9 @@ function CartPage() {
           toast.error(orderErrorMessage(error.message ?? "", item.title));
         } else remove(item.productId);
       }
+      if (failed < items.length) saveCartCustomer(user.id, {
+        name: form.name.trim(), phone: form.phone.trim(), city: form.city.trim(), address: form.address.trim(),
+      });
       if (!failed) toast.success("تم إرسال طلبك! تابعه من صفحة طلباتي.");
     } catch (err) {
       console.error(err);
@@ -133,7 +164,7 @@ function CartPage() {
                 {([["name", "الاسم الكامل", "text"], ["phone", "رقم الجوال", "tel"], ["city", "المدينة", "text"], ["address", "عنوان التوصيل", "text"]] as const).map(([k, label, type]) => (
                   <label key={k} className="block text-sm font-bold">
                     {label}
-                    <input required type={type} value={form[k]} onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))} className="mt-1 w-full rounded-xl border bg-background px-3 py-2.5 font-normal" />
+                    <input required type={type} minLength={k === "address" ? 5 : 2} placeholder={k === "address" ? "الحي، الشارع، أقرب معلم" : undefined} value={form[k]} onChange={(e) => updateField(k, e.target.value)} className="mt-1 w-full rounded-xl border bg-background px-3 py-2.5 font-normal" />
                   </label>
                 ))}
                 <button disabled={busy} className="w-full rounded-xl bg-primary py-3 font-bold text-primary-foreground disabled:opacity-60">

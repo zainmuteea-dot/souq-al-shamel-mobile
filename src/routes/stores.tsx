@@ -1,86 +1,127 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { Search, MapPin } from "lucide-react";
-import { PageHeader, ProductImage, Screen } from "@/components/app-shell";
-import { fetchMarketplace } from "@/lib/marketplace";
-import { money } from "@/lib/format";
+import { ArrowLeft, Globe2, MapPin, Package, Percent, ShoppingBag, Store, Tag } from "lucide-react";
+import type { ReactNode } from "react";
+
+const ORDER_URL = "https://alsouq-alshamel.vercel.app/new-order";
+const OFFERS_URL = "https://alsouq-alshamel.vercel.app/deals";
 
 export const Route = createFileRoute("/stores")({
   head: () => ({
     meta: [
-      { title: "المتاجر — السوق الشامل" },
-      { name: "description", content: "تصفح متاجر ومنتجات السوق الشامل واطلب من جوالك." },
-      { property: "og:title", content: "المتاجر — السوق الشامل" },
-      { property: "og:description", content: "تصفح متاجر ومنتجات السوق الشامل واطلب من جوالك." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { title: "المتجر — السوق الشامل" },
+      { name: "description", content: "كل تجارتك في مكان واحد: التجارة الدولية والتجارة المحلية." },
+      { property: "og:title", content: "المتجر — السوق الشامل" },
+      { property: "og:description", content: "اختر وجهتك وابدأ التسوق." },
     ],
   }),
-  component: Stores,
+  component: StoresHub,
 });
 
-function Stores() {
-  const [q, setQ] = useState("");
-  const { data, isLoading, error } = useQuery({ queryKey: ["marketplace"], queryFn: fetchMarketplace });
-  const term = q.trim();
-  const products = (data?.products ?? []).filter((p) => !term || p.title.includes(term) || (p.category ?? "").includes(term));
-  const storeName = new Map((data?.stores ?? []).map((s) => [s.id, s.name]));
-
+function StoresHub() {
   return (
-    <>
-      <PageHeader title="المتجر" subtitle="تسوق من المتاجر المحلية" />
-      <Screen>
-        <label className="mb-5 flex items-center gap-2 rounded-xl border bg-card px-3 py-2.5">
-          <Search className="size-4 text-muted-foreground" aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن منتج أو تصنيف" className="w-full bg-transparent text-sm outline-hidden" />
-        </label>
+    <div dir="rtl" className="min-h-[100svh] bg-gradient-to-b from-[#1F4FA8] via-[#183F8C] to-[#102C66] text-white">
+      <div className="mx-auto max-w-md px-4 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
+        <header className="mb-6 flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[24px] font-black leading-tight">كل تجارتك في مكان واحد</h1>
+            <p className="mt-2 text-sm text-blue-100">اختر وجهتك وابدأ التسوّق</p>
+          </div>
+          <div className="relative size-16 shrink-0" aria-hidden="true">
+            <ShoppingBag className="absolute right-0 top-0 size-12 text-[#FF8940]" strokeWidth={1.6} />
+            <Package className="absolute bottom-0 left-0 size-9 text-[#FFC48F]" strokeWidth={1.6} />
+          </div>
+        </header>
 
-        {isLoading && <p className="py-10 text-center text-sm text-muted-foreground">جارٍ تحميل المتاجر…</p>}
-        {error && <p className="py-10 text-center text-sm text-destructive">تعذر تحميل المتاجر. تحقق من اتصالك.</p>}
-
-        {!!data?.stores.length && !term && (
-          <section className="mb-6">
-            <h2 className="mb-3 font-display text-lg font-black">المتاجر</h2>
-            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
-              {data.stores.map((s) => (
-                <Link key={s.id} to="/store/$storeId" params={{ storeId: s.id }} className="w-32 shrink-0 rounded-2xl border bg-card p-2">
-                  <ProductImage path={s.store_image_path ?? null} alt={s.name} className="aspect-square rounded-xl" />
-                  <p className="mt-2 truncate text-sm font-bold">{s.name}</p>
-                  {s.city && (
-                    <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
-                      <MapPin className="size-3" aria-hidden />
-                      {s.city}
-                    </p>
-                  )}
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {data && (
-          <section>
-            <h2 className="mb-3 font-display text-lg font-black">{term ? "نتائج البحث" : "أحدث المنتجات"}</h2>
-            {products.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">لا توجد منتجات متاحة حاليًا.</p>
-            ) : (
-              <div className="grid grid-cols-2 gap-3">
-                {products.map((p) => (
-                  <Link key={p.id} to="/store/$storeId" params={{ storeId: p.store_id }} search={{ product: p.id }} className="overflow-hidden rounded-2xl border bg-card">
-                    <ProductImage path={p.image_path} alt={p.title} className="aspect-square" />
-                    <div className="p-2.5">
-                      <p className="line-clamp-2 min-h-10 text-sm font-bold">{p.title}</p>
-                      <p className="truncate text-[11px] text-muted-foreground">{storeName.get(p.store_id)}</p>
-                      <p className="mt-1 font-black text-primary">{money(p.price, p.currency)}</p>
-                    </div>
-                  </Link>
-                ))}
+        <div className="grid grid-cols-2 gap-3">
+          <HubCard
+            title="التجارة الدولية"
+            subtitle="شي إن وغيرها"
+            tone="warm"
+            href={ORDER_URL}
+            art={
+              <div className="relative mx-auto size-28" aria-hidden="true">
+                <Globe2 className="size-28 text-[#2E63C8]" strokeWidth={1.2} />
+                <MapPin className="absolute -top-1 right-6 size-8 fill-[#FF8940] text-[#E06B12]" strokeWidth={1.6} />
+                <ShoppingBag className="absolute -bottom-1 -left-1 size-9 text-[#FF8940]" strokeWidth={1.6} />
+                <Package className="absolute -right-1 bottom-2 size-8 text-[#D79D69]" strokeWidth={1.6} />
               </div>
-            )}
-          </section>
-        )}
-      </Screen>
+            }
+          />
+          <HubCard
+            title="التجارة المحلية"
+            subtitle="متاجر محلية"
+            tone="cool"
+            to="/local"
+            art={
+              <div className="relative mx-auto size-28" aria-hidden="true">
+                <Store className="size-28 text-[#2E63C8]" strokeWidth={1.2} />
+                <Package className="absolute -bottom-1 -right-1 size-9 text-[#FF8940]" strokeWidth={1.6} />
+                <Package className="absolute -bottom-1 left-0 size-7 text-[#D79D69]" strokeWidth={1.6} />
+              </div>
+            }
+          />
+        </div>
+
+        <h2 className="mb-3 mt-8 text-[20px] font-black">العروض والتخفيضات</h2>
+        <a
+          href={OFFERS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-4 overflow-hidden rounded-[26px] border border-white/15 bg-gradient-to-l from-[#1E4A9C] to-[#2B5DBA] p-4 shadow-[0_10px_24px_rgba(5,20,60,0.3)]"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-lg font-black">اكتشف عروض المتاجر</p>
+            <span className="mt-3 inline-block rounded-full bg-[#F6DCC4] px-5 py-2 text-sm font-black text-[#5A3418]">استكشف العروض</span>
+          </div>
+          <div className="relative size-24 shrink-0" aria-hidden="true">
+            <Package className="size-20 text-[#FFB681]" strokeWidth={1.3} />
+            <Tag className="absolute bottom-1 left-0 size-8 text-[#FF8940]" strokeWidth={1.6} />
+            <Percent className="absolute right-0 top-0 size-7 rounded-full bg-[#FF8940] p-1 text-white" strokeWidth={2.4} />
+          </div>
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function HubCard({
+  title,
+  subtitle,
+  tone,
+  art,
+  to,
+  href,
+}: {
+  title: string;
+  subtitle: string;
+  tone: "warm" | "cool";
+  art: ReactNode;
+  to?: "/local";
+  href?: string;
+}) {
+  const cls = `relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] border border-white/70 p-4 text-[#14243D] shadow-[0_12px_28px_rgba(5,20,60,0.3)] ${
+    tone === "warm" ? "bg-gradient-to-b from-[#FFF4E8] to-[#FFE6CF]" : "bg-gradient-to-b from-[#EEF6FF] to-[#DCEBFF]"
+  }`;
+  const body = (
+    <>
+      <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-10 size-32 rounded-full bg-white/50" />
+      <div className="relative flex flex-1 items-center justify-center py-2">{art}</div>
+      <h3 className="relative text-[22px] font-black leading-snug">{title}</h3>
+      <p className="relative mt-1 text-sm text-[#55657E]">{subtitle}</p>
+      <span
+        className={`relative mt-4 flex size-10 items-center justify-center rounded-full text-white ${tone === "warm" ? "bg-[#FF8940]" : "bg-[#2E63C8]"}`}
+      >
+        <ArrowLeft className="size-5" aria-hidden="true" />
+      </span>
     </>
+  );
+  return to ? (
+    <Link to={to} className={cls} aria-label={title}>
+      {body}
+    </Link>
+  ) : (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={title}>
+      {body}
+    </a>
   );
 }

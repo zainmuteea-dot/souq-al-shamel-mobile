@@ -52,13 +52,12 @@ export async function fetchMarketplace() {
     .order("created_at", { ascending: false });
   if (error) throw error;
   const list = (products ?? []) as Product[];
-  const ids = [...new Set(list.map((p) => p.store_id))];
-  if (!ids.length) return { stores: [] as Store[], products: [] as Product[] };
+  // Show every active store, even ones that have no approved products yet.
   const { data: stores, error: e2 } = await sb
     .from("merchant_stores")
     .select("id,name,contact_phone,city,store_image_path")
-    .in("id", ids)
-    .eq("status", "active");
+    .eq("status", "active")
+    .order("created_at", { ascending: true });
   if (e2) throw e2;
   const storeList = (stores ?? []) as Store[];
   const active = new Set(storeList.map((s) => s.id));

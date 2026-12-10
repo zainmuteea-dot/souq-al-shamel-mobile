@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Globe2, MapPin, Package, Percent, ShoppingBag, Store, Tag } from "lucide-react";
 import type { ReactNode } from "react";
 
-const ORDER_URL = "https://alsouq-alshamel.vercel.app/new-order";
 const OFFERS_URL = "https://alsouq-alshamel.vercel.app/deals";
 
 export const Route = createFileRoute("/stores")({
@@ -37,7 +36,7 @@ function StoresHub() {
             title="التجارة الدولية"
             subtitle="شي إن وغيرها"
             tone="warm"
-            href={ORDER_URL}
+            to="/international"
             art={
               <div className="relative mx-auto size-28" aria-hidden="true">
                 <Globe2 className="size-28 text-[#2E63C8]" strokeWidth={1.2} />
@@ -96,7 +95,7 @@ function HubCard({
   subtitle: string;
   tone: "warm" | "cool";
   art: ReactNode;
-  to?: "/local";
+  to?: "/local" | "/international";
   href?: string;
 }) {
   const cls = `relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] border border-white/70 p-4 text-[#14243D] shadow-[0_12px_28px_rgba(5,20,60,0.3)] ${

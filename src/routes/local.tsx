@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Search, MapPin, ShoppingCart, ArrowLeft } from "lucide-react";
+import { Search, MapPin, ShoppingCart, ShoppingBag, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, ProductImage, Screen } from "@/components/app-shell";
 import { fetchMarketplace, type Product } from "@/lib/marketplace";
@@ -27,17 +27,26 @@ function LocalStores() {
   const [allStores, setAllStores] = useState(false);
   const [allProducts, setAllProducts] = useState(false);
   const { add } = useCart();
+  const navigate = useNavigate();
   const { data, isLoading, error } = useQuery({ queryKey: ["marketplace"], queryFn: fetchMarketplace });
   const term = q.trim();
   const products = (data?.products ?? []).filter((p) => !term || p.title.includes(term) || (p.category ?? "").includes(term));
   const stores = new Map((data?.stores ?? []).map((s) => [s.id, s]));
   const shownProducts = allProducts || term ? products : products.slice(0, 6);
 
-  const addToCart = (p: Product) => {
+  const putInCart = (p: Product) => {
     const store = stores.get(p.store_id);
-    if (!store) return;
+    if (!store) return false;
     add({ productId: p.id, storeId: store.id, storeName: store.name, storeCity: store.city, title: p.title, price: p.price, currency: p.currency, imagePath: p.image_path, quantity: 1, stock: p.stock });
-    toast.success("أُضيف إلى السلة");
+    return true;
+  };
+
+  const addToCart = (p: Product) => {
+    if (putInCart(p)) toast.success("أُضيف إلى السلة");
+  };
+
+  const buyNow = (p: Product) => {
+    if (putInCart(p)) navigate({ to: "/cart" });
   };
 
   return (
@@ -98,14 +107,25 @@ function LocalStores() {
                           <span className="font-black">{money(p.price, p.currency)}</span>
                           {old && old > p.price && <span className="text-xs text-muted-foreground line-through">{money(old, p.currency)}</span>}
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => addToCart(p)}
-                          className="mt-auto flex items-center justify-center gap-1.5 self-end rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground"
-                        >
-                          أضف للسلة
-                          <ShoppingCart className="size-4" aria-hidden />
-                        </button>
+                        <div className="mt-auto grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => buyNow(p)}
+                            className="flex items-center justify-center gap-1 rounded-lg bg-secondary px-2 py-2 text-xs font-bold text-secondary-foreground"
+                          >
+                            شراء
+                            <ShoppingBag className="size-4" aria-hidden />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => addToCart(p)}
+                            aria-label="أضف للسلة"
+                            className="flex items-center justify-center gap-1 rounded-lg bg-primary px-2 py-2 text-xs font-bold text-primary-foreground"
+                          >
+                            السلة
+                            <ShoppingCart className="size-4" aria-hidden />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );

@@ -24,7 +24,7 @@ export function BottomNav() {
       <ul className="mx-auto grid max-w-md grid-cols-4">
         {tabs.map(({ to, label, icon: Icon }) => {
           const active =
-            to === "/" ? path === "/" : to === "/stores" ? path.startsWith("/stores") || path.startsWith("/store/") || path.startsWith("/local") : path.startsWith(to);
+            to === "/" ? path === "/" : to === "/stores" ? path.startsWith("/stores") || path.startsWith("/store/") || path.startsWith("/local") || path.startsWith("/international") : path.startsWith(to);
           return (
             <li key={to}>
               <Link

@@ -53,6 +53,9 @@ function StorePage() {
             <Phone className="size-4 text-primary" aria-hidden /> <span dir="ltr">{store.contact_phone}</span>
           </a>
         )}
+        {store && products.length === 0 && (
+          <p className="py-10 text-center text-sm text-muted-foreground">لا توجد منتجات في هذا المتجر بعد.</p>
+        )}
         <div className="grid grid-cols-2 gap-3">
           {products.map((p) => (
             <button key={p.id} type="button" onClick={() => void navigate({ search: { product: p.id }, replace: true })} className="overflow-hidden rounded-2xl border bg-card text-start">

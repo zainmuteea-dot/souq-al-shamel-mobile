@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Search, MapPin } from "lucide-react";
+import { Search, MapPin, ShoppingCart, ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader, ProductImage, Screen } from "@/components/app-shell";
-import { fetchMarketplace } from "@/lib/marketplace";
+import { fetchMarketplace, type Product } from "@/lib/marketplace";
+import { useCart } from "@/lib/cart";
 import { money } from "@/lib/format";
 
 export const Route = createFileRoute("/local")({
@@ -22,10 +24,21 @@ export const Route = createFileRoute("/local")({
 
 function LocalStores() {
   const [q, setQ] = useState("");
+  const [allStores, setAllStores] = useState(false);
+  const [allProducts, setAllProducts] = useState(false);
+  const { add } = useCart();
   const { data, isLoading, error } = useQuery({ queryKey: ["marketplace"], queryFn: fetchMarketplace });
   const term = q.trim();
   const products = (data?.products ?? []).filter((p) => !term || p.title.includes(term) || (p.category ?? "").includes(term));
-  const storeName = new Map((data?.stores ?? []).map((s) => [s.id, s.name]));
+  const stores = new Map((data?.stores ?? []).map((s) => [s.id, s]));
+  const shownProducts = allProducts || term ? products : products.slice(0, 6);
+
+  const addToCart = (p: Product) => {
+    const store = stores.get(p.store_id);
+    if (!store) return;
+    add({ productId: p.id, storeId: store.id, storeName: store.name, storeCity: store.city, title: p.title, price: p.price, currency: p.currency, imagePath: p.image_path, quantity: 1, stock: p.stock });
+    toast.success("أُضيف إلى السلة");
+  };
 
   return (
     <>
@@ -40,19 +53,22 @@ function LocalStores() {
         {error && <p className="py-10 text-center text-sm text-destructive">تعذر تحميل المتاجر. تحقق من اتصالك.</p>}
 
         {!!data?.stores.length && !term && (
-          <section className="mb-6">
-            <h2 className="mb-3 font-display text-lg font-black">المتاجر</h2>
-            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+          <section className="mb-7">
+            <SectionHead title="المتاجر" open={allStores} onToggle={() => setAllStores((v) => !v)} show={data.stores.length > 3} />
+            <div className={allStores ? "grid grid-cols-3 gap-3" : "-mx-4 flex gap-3 overflow-x-auto px-4 pb-2"}>
               {data.stores.map((s) => (
-                <Link key={s.id} to="/store/$storeId" params={{ storeId: s.id }} className="w-32 shrink-0 rounded-2xl border bg-card p-2">
-                  <ProductImage path={s.store_image_path ?? null} alt={s.name} className="aspect-square rounded-xl" />
-                  <p className="mt-2 truncate text-sm font-bold">{s.name}</p>
-                  {s.city && (
-                    <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
-                      <MapPin className="size-3" aria-hidden />
-                      {s.city}
-                    </p>
-                  )}
+                <Link
+                  key={s.id}
+                  to="/store/$storeId"
+                  params={{ storeId: s.id }}
+                  className={`${allStores ? "" : "w-[calc((100%-1.5rem)/3)] min-w-28 shrink-0"} rounded-2xl bg-card p-2 shadow-[0_4px_14px_rgba(60,35,20,0.10)]`}
+                >
+                  <ProductImage path={s.store_image_path ?? null} alt={s.name} className="aspect-[4/3] rounded-xl" />
+                  <p className="mt-2 truncate text-center text-sm font-black">{s.name}</p>
+                  <p className="flex items-center justify-center gap-1 truncate text-[11px] text-muted-foreground">
+                    <MapPin className="size-3 shrink-0" aria-hidden />
+                    {s.city || "متجر محلي"}
+                  </p>
                 </Link>
               ))}
             </div>
@@ -61,26 +77,58 @@ function LocalStores() {
 
         {data && (
           <section>
-            <h2 className="mb-3 font-display text-lg font-black">{term ? "نتائج البحث" : "أحدث المنتجات"}</h2>
+            <SectionHead title={term ? "نتائج البحث" : "أحدث المنتجات"} open={allProducts} onToggle={() => setAllProducts((v) => !v)} show={!term && products.length > 6} />
             {products.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">لا توجد منتجات متاحة حاليًا.</p>
             ) : (
               <div className="grid grid-cols-2 gap-3">
-                {products.map((p) => (
-                  <Link key={p.id} to="/store/$storeId" params={{ storeId: p.store_id }} search={{ product: p.id }} className="overflow-hidden rounded-2xl border bg-card">
-                    <ProductImage path={p.image_path} alt={p.title} className="aspect-square" />
-                    <div className="p-2.5">
-                      <p className="line-clamp-2 min-h-10 text-sm font-bold">{p.title}</p>
-                      <p className="truncate text-[11px] text-muted-foreground">{storeName.get(p.store_id)}</p>
-                      <p className="mt-1 font-black text-primary">{money(p.price, p.currency)}</p>
+                {shownProducts.map((p) => {
+                  const old = p.old_price ? Number(p.old_price) : null;
+                  const pct = p.discount_percent ? Math.round(Number(p.discount_percent)) : old && old > p.price ? Math.round((1 - p.price / old) * 100) : 0;
+                  return (
+                    <div key={p.id} className="flex flex-col rounded-2xl bg-card p-2 shadow-[0_4px_14px_rgba(60,35,20,0.10)]">
+                      <Link to="/store/$storeId" params={{ storeId: p.store_id }} search={{ product: p.id }} className="relative block">
+                        <ProductImage path={p.image_path} alt={p.title} className="aspect-[4/3] rounded-xl" />
+                        {pct > 0 && <span dir="ltr" className="absolute top-2 left-2 rounded-md bg-red-600 px-1.5 py-0.5 text-[11px] font-black text-white">-{pct}%</span>}
+                      </Link>
+                      <div className="flex flex-1 flex-col gap-0.5 px-1 pt-2 pb-0.5">
+                        <p className="line-clamp-2 text-sm font-black">{p.title}</p>
+                        <p className="truncate text-[11px] text-muted-foreground">{stores.get(p.store_id)?.name}</p>
+                        <div className="mt-1 mb-2.5 flex flex-wrap items-baseline gap-x-2">
+                          <span className="font-black">{money(p.price, p.currency)}</span>
+                          {old && old > p.price && <span className="text-xs text-muted-foreground line-through">{money(old, p.currency)}</span>}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => addToCart(p)}
+                          className="mt-auto flex items-center justify-center gap-1.5 self-end rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground"
+                        >
+                          أضف للسلة
+                          <ShoppingCart className="size-4" aria-hidden />
+                        </button>
+                      </div>
                     </div>
-                  </Link>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
         )}
       </Screen>
     </>
+  );
+}
+
+function SectionHead({ title, open, onToggle, show }: { title: string; open: boolean; onToggle: () => void; show: boolean }) {
+  return (
+    <div className="mb-3 flex items-center justify-between">
+      <h2 className="font-display text-xl font-black">{title}</h2>
+      {show && (
+        <button type="button" onClick={onToggle} className="flex items-center gap-1 text-sm font-bold text-muted-foreground">
+          {open ? "عرض أقل" : "عرض الكل"}
+          <ArrowLeft className="size-4" aria-hidden />
+        </button>
+      )}
+    </div>
   );
 }

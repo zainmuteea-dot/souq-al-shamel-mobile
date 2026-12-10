@@ -1,0 +1,267 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowRight, CheckCircle2, ChevronLeft, CircleDollarSign, Link2, MapPin, MessageSquare, Phone, Rocket, ShoppingCart, Truck, User } from "lucide-react";
+import { toast } from "sonner";
+import { PageHeader, Screen, SignInPrompt } from "@/components/app-shell";
+import { useAuth } from "@/lib/auth";
+import { supabase } from "@/lib/supabase";
+import { loadCartCustomer, readCartCustomer, saveCartCustomer } from "@/lib/cart-customer";
+
+type Currency = "SAR" | "USD" | "YER";
+const RATES: Record<Currency, number> = { SAR: 140, USD: 535, YER: 1 };
+const CURRENCY_LABEL: Record<Currency, string> = { SAR: "ر.س سعودي", USD: "$ دولار", YER: "ر.ي يمني" };
+
+const STORES = [
+  { key: "shein", label: "SHEIN", test: /shein\./i },
+  { key: "aliexpress", label: "AliExpress", test: /aliexpress\./i },
+  { key: "amazon", label: "Amazon", test: /amazon\.|amzn\./i },
+  { key: "noon", label: "Noon", test: /noon\./i },
+  { key: "temu", label: "TEMU", test: /temu\./i },
+  { key: "ebay", label: "eBay", test: /ebay\./i },
+  { key: "trendyol", label: "Trendyol", test: /trendyol\./i },
+] as const;
+
+function storeLabel(url: string, fallback?: string): string {
+  const found = STORES.find((s) => s.test.test(url.trim()));
+  if (found) return found.label;
+  return STORES.find((s) => s.key === fallback?.toLowerCase())?.label ?? "متجر دولي";
+}
+
+function isUrlLike(value: string): boolean {
+  const v = value.trim();
+  return /^(?:https?:\/\/|www\.)/i.test(v) || /^(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/:?#]|$)/i.test(v);
+}
+
+function trackingCode(): string {
+  const random = new Uint32Array(1);
+  crypto.getRandomValues(random);
+  return `SQ-${100000 + ((random[0] ?? 0) % 900000)}`;
+}
+
+export const Route = createFileRoute("/new-order")({
+  validateSearch: (search: Record<string, unknown>): { store?: string | undefined } => ({
+    store: typeof search["store"] === "string" ? (search["store"] as string) : undefined,
+  }),
+  head: () => ({
+    meta: [
+      { title: "طلب جديد — السوق الشامل" },
+      { name: "description", content: "أرسل رابط منتجك من أي متجر عالمي ونوصله لباب بيتك." },
+      { property: "og:title", content: "طلب جديد — السوق الشامل" },
+      { property: "og:description", content: "أرسل رابط منتجك من أي متجر عالمي ونوصله لباب بيتك." },
+    ],
+  }),
+  component: NewOrderPage,
+});
+
+function Section({ n, title, icon, children }: { n: number; title: string; icon: ReactNode; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border bg-card p-4 shadow-[0_4px_14px_rgba(20,35,60,0.06)]">
+      <h2 className="mb-3 flex items-center gap-2 font-black text-[#14243D]">
+        <span className="flex size-7 items-center justify-center rounded-lg bg-[#0F3A66] text-sm text-white">{n}</span>
+        {icon}
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+const inputCls = "w-full rounded-xl border bg-[#F3F6FB] px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-[#4169E1]";
+
+function NewOrderPage() {
+  const { store } = Route.useSearch();
+  const { user } = useAuth();
+  const [url, setUrl] = useState("");
+  const [price, setPrice] = useState("");
+  const [currency, setCurrency] = useState<Currency>("SAR");
+  const [address, setAddress] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const edited = useRef(new Set<string>());
+
+  // Fill name, phone and address automatically from the customer's account.
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    const apply = (c: { name: string; phone: string; city: string; address: string }) => {
+      if (!active) return;
+      const addr = [c.city, c.address].filter(Boolean).join("، ");
+      if (!edited.current.has("name") && c.name && !isUrlLike(c.name)) setName(c.name);
+      if (!edited.current.has("phone") && c.phone) setPhone(c.phone);
+      if (!edited.current.has("address") && addr) setAddress(addr);
+    };
+    apply(readCartCustomer(user.id));
+    void loadCartCustomer(user.id).then(apply).catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const edit = (field: string, set: (v: string) => void) => (v: string) => {
+    edited.current.add(field);
+    set(v);
+  };
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!user || busy) return;
+    const amount = Number(price);
+    if (!url.trim()) return void toast.error("ضع رابط السلة أو المنتج.");
+    if (!price.trim() || !Number.isFinite(amount) || amount <= 0) return void toast.error("اكتب سعر السلة الصحيح (أكبر من صفر).");
+    if (address.trim().length < 5) return void toast.error("اكتب عنوان التوصيل بالتفصيل (5 أحرف على الأقل).");
+    if (name.trim().length < 2 || isUrlLike(name)) return void toast.error("اكتب اسم المستلم.");
+    if (phone.trim().length < 7 || phone.includes("@") || isUrlLike(phone)) return void toast.error("اكتب رقم هاتف صحيح.");
+
+    setBusy(true);
+    try {
+      const sb = supabase();
+      const { data: auth } = await sb.auth.getUser();
+      if (!auth.user) return void toast.error("انتهت جلستك، سجّل الدخول مرة ثانية.");
+      const code = trackingCode();
+      const label = storeLabel(url, store);
+      const notesSummary = [
+        `العنوان: ${address.trim()}`,
+        `السعر المعلن: ${price.trim()} ${CURRENCY_LABEL[currency]}`,
+        notes.trim() ? `ملاحظات: ${notes.trim()}` : "",
+      ].filter(Boolean).join(" | ");
+      const { data, error } = await sb
+        .from("orders")
+        .insert({
+          tracking_code: code,
+          order_number: code,
+          customer_name: name.trim(),
+          phone: phone.trim(),
+          product_link: url.trim(),
+          product_name: `طلب ${label}`,
+          notes: notesSummary,
+          total_cost_usd: currency === "USD" ? amount : null,
+          total_cost_sar: currency === "SAR" ? amount : null,
+          total_cost_yer: Math.round(amount * RATES[currency]),
+          quote_currency: currency,
+          original_currency: currency,
+          status: "جديد",
+          user_id: auth.user.id,
+          sms_status: "pending",
+        })
+        .select("id, tracking_code")
+        .single();
+      if (error || !data) {
+        console.error("order insert failed", error);
+        return void toast.error(`تعذر حفظ الطلب: ${error?.message ?? "لم يصل تأكيد الحفظ"}`);
+      }
+      saveCartCustomer(auth.user.id, { name: name.trim(), phone: phone.trim(), city: "", address: address.trim() });
+      setDone(String(data.tracking_code || code));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      // Same order confirmation as the website; the order is already saved whatever happens here.
+      void sb.functions.invoke("send-sms", { body: { orderId: data.id } }).catch(() => {});
+    } catch (err) {
+      console.error(err);
+      toast.error("تعذر الاتصال بالخادم، تأكد من الإنترنت وحاول مرة ثانية.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const amount = Number(price);
+  const yer = Number.isFinite(amount) && amount > 0 ? Math.round(amount * RATES[currency]) : 0;
+
+  return (
+    <>
+      <PageHeader
+        title="طلب جديد"
+        subtitle="تسوّق عالميًا واستلم محليًا"
+        action={
+          <Link to="/" aria-label="رجوع" className="shrink-0 rounded-full bg-primary-foreground/15 p-2">
+            <ArrowRight className="size-5" />
+          </Link>
+        }
+      />
+      <Screen>
+        {!user ? (
+          <SignInPrompt text="سجّل دخولك لتقديم الطلب" />
+        ) : done ? (
+          <div className="rounded-2xl border bg-card p-6 text-center">
+            <CheckCircle2 className="mx-auto size-14 text-emerald-600" />
+            <h2 className="mt-3 text-lg font-black">تم استلام طلبك</h2>
+            <p className="mt-2 text-sm text-muted-foreground">رقم التتبع</p>
+            <p dir="ltr" className="mt-1 text-2xl font-black text-[#0F3A66]">{done}</p>
+            <p className="mt-3 text-xs text-muted-foreground">احتفظ برقم التتبع، وسنتواصل معك لتأكيد الطلب.</p>
+            <Link to="/" className="mt-5 block rounded-xl bg-primary py-3 font-bold text-primary-foreground">الرجوع للصفحة الرئيسية</Link>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="space-y-3">
+            <Section n={1} title="تفاصيل السلة" icon={<ShoppingCart className="size-5 text-[#0F3A66]" />}>
+              <label className="block text-xs font-bold">
+                رابط السلة / المنتج <span className="text-destructive">*</span>
+                <div className="relative mt-1">
+                  <input dir="ltr" type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="الصق رابط المنتج من أي متجر عالمي (SHEIN، Amazon، AliExpress)" className={`${inputCls} pl-9 text-right`} />
+                  <Link2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                </div>
+              </label>
+            </Section>
+
+            <Section n={2} title="سعر السلعة في المتجر الأصلي" icon={<CircleDollarSign className="size-5 text-[#0F3A66]" />}>
+              <label className="block text-xs font-bold">
+                سعر السلعة في المتجر الأصلي <span className="text-destructive">*</span>
+                <div className="mt-1 flex gap-2">
+                  <input dir="ltr" type="number" inputMode="decimal" min="0" step="any" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0.00" className={`${inputCls} flex-1 text-right`} />
+                  <select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} className="rounded-xl border bg-card px-3 text-sm font-bold">
+                    <option value="SAR">ر.س سعودي</option>
+                    <option value="USD">$ دولار</option>
+                    <option value="YER">ر.ي يمني</option>
+                  </select>
+                </div>
+              </label>
+              <p className="mt-2 border-r-2 border-[#FF7F16] pr-2 text-xs leading-6 text-muted-foreground">
+                أدخل السعر الظاهر في المتجر بالريال السعودي أو الدولار؛ يحوَّل تلقائيًا إلى الريال اليمني بسعر ثابت: السعودي 140 والدولار 535.
+                {yer > 0 && <span className="block font-bold text-[#0F3A66]">≈ {yer.toLocaleString("ar")} ريال يمني</span>}
+              </p>
+            </Section>
+
+            <Section n={3} title="عنوان التوصيل وبيانات المستلم" icon={<Truck className="size-5 text-[#0F3A66]" />}>
+              <div className="space-y-3">
+                <label className="block text-xs font-bold">
+                  عنوان التوصيل بالتفصيل (المدينة، الحي، أقرب معلم) <span className="text-destructive">*</span>
+                  <div className="relative mt-1">
+                    <input value={address} onChange={(e) => edit("address", setAddress)(e.target.value)} className={`${inputCls} pl-12`} />
+                    <MapPin className="pointer-events-none absolute left-2 top-1/2 size-7 -translate-y-1/2 rounded-lg bg-[#0F3A66] p-1.5 text-white" />
+                  </div>
+                </label>
+                <label className="block text-xs font-bold">
+                  اسم المستلم الكريم <span className="text-destructive">*</span>
+                  <div className="relative mt-1">
+                    <input value={name} onChange={(e) => edit("name", setName)(e.target.value)} className={`${inputCls} pl-9`} />
+                    <User className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  </div>
+                </label>
+                <label className="block text-xs font-bold">
+                  رقم الهاتف / الواتساب <span className="text-destructive">*</span>
+                  <div className="relative mt-1">
+                    <input dir="ltr" type="tel" value={phone} onChange={(e) => edit("phone", setPhone)(e.target.value)} className={`${inputCls} pl-9 text-right`} />
+                    <Phone className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  </div>
+                </label>
+              </div>
+            </Section>
+
+            <Section n={4} title="ملاحظات إضافية (اختياري)" icon={<MessageSquare className="size-5 text-[#FF7F16]" />}>
+              <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="اكتب أي ملاحظات خاصة بطلبك هنا (مقاسات، ألوان، تعليمات خاصة)..." className={inputCls} />
+            </Section>
+
+            <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-[#0F3A66] to-[#2E62B5] py-3.5 font-black text-white shadow-lg disabled:opacity-60">
+              <Rocket className="size-5" />
+              {busy ? "جارٍ الإرسال…" : "تقديم الطلب"}
+            </button>
+            <Link to="/" className="flex w-full items-center justify-center gap-1 rounded-xl border bg-card py-3 text-sm font-bold text-[#0F3A66]">
+              <ChevronLeft className="size-4" />
+              الرجوع للصفحة الرئيسية
+            </Link>
+          </form>
+        )}
+      </Screen>
+    </>
+  );
+}

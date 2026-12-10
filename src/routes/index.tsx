@@ -1,7 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import SouqHome from "@/components/souq-home";
-
-const ORDER_URL = "https://alsouq-alshamel.vercel.app/new-order";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,11 +14,12 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const navigate = useNavigate();
   return (
     <SouqHome
       logoSrc="/images/al-shamel-logo-mark.png"
-      onOrder={() => {
-        window.open(ORDER_URL, "_blank", "noopener,noreferrer");
+      onOrder={(store) => {
+        void navigate({ to: "/new-order", search: { store } });
       }}
     />
   );

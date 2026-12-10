@@ -2,8 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Box, Link2, Send, ShoppingBasket, ShoppingCart, Sun, Tag, type LucideIcon } from "lucide-react";
 import { PageHeader, Screen } from "@/components/app-shell";
 
-const ORDER_URL = "https://alsouq-alshamel.vercel.app/new-order";
-
 type GlobalStore = { id: string; name: string; url: string; from: string; to: string; ink?: string; Icon: LucideIcon };
 
 const STORES: GlobalStore[] = [
@@ -74,15 +72,13 @@ function InternationalStores() {
           ))}
         </div>
 
-        <a
-          href={ORDER_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          to="/new-order"
           className="mt-5 flex items-center justify-center gap-2 rounded-xl border bg-card p-3 text-sm font-bold text-primary"
         >
           <Link2 className="size-4" aria-hidden="true" />
           عندك رابط منتج؟ اطلبه الآن
-        </a>
+        </Link>
       </Screen>
     </>
   );

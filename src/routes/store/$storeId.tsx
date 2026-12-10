@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowRight, Minus, Plus, Phone } from "lucide-react";
+import { ArrowRight, Minus, Plus, Phone, ShoppingBag, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, ProductImage, Screen } from "@/components/app-shell";
 import { fetchMarketplace, type Product, type Store } from "@/lib/marketplace";
@@ -33,6 +33,13 @@ function StorePage() {
   const store = data?.stores.find((s) => s.id === storeId);
   const products = (data?.products ?? []).filter((p) => p.store_id === storeId);
   const open = products.find((p) => p.id === openId);
+  const { add } = useCart();
+
+  const putInCart = (p: Product) => {
+    if (!store) return false;
+    add({ productId: p.id, storeId: store.id, storeName: store.name, storeCity: store.city, title: p.title, price: p.price, currency: p.currency, imagePath: p.image_path, quantity: 1, stock: p.stock });
+    return true;
+  };
 
   return (
     <>
@@ -58,13 +65,38 @@ function StorePage() {
         )}
         <div className="grid grid-cols-2 gap-3">
           {products.map((p) => (
-            <button key={p.id} type="button" onClick={() => void navigate({ search: { product: p.id }, replace: true })} className="overflow-hidden rounded-2xl border bg-card text-start">
-              <ProductImage path={p.image_path} alt={p.title} className="aspect-square" />
-              <div className="p-2.5">
-                <p className="line-clamp-2 min-h-10 text-sm font-bold">{p.title}</p>
-                <p className="mt-1 font-black text-primary">{money(p.price, p.currency)}</p>
+            <div key={p.id} className="flex flex-col overflow-hidden rounded-2xl border bg-card">
+              <button type="button" onClick={() => void navigate({ search: { product: p.id }, replace: true })} className="text-start">
+                <ProductImage path={p.image_path} alt={p.title} className="aspect-square" />
+                <div className="p-2.5 pb-2">
+                  <p className="line-clamp-2 min-h-10 text-sm font-bold">{p.title}</p>
+                  <p className="mt-1 font-black text-primary">{money(p.price, p.currency)}</p>
+                </div>
+              </button>
+              <div className="mt-auto grid grid-cols-2 gap-1.5 px-2.5 pb-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (putInCart(p)) void navigate({ to: "/cart", search: {} });
+                  }}
+                  className="flex items-center justify-center gap-1 rounded-lg bg-secondary px-2 py-2 text-xs font-bold text-secondary-foreground"
+                >
+                  شراء
+                  <ShoppingBag className="size-4" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label="أضف للسلة"
+                  onClick={() => {
+                    if (putInCart(p)) toast.success("أُضيف إلى السلة");
+                  }}
+                  className="flex items-center justify-center gap-1 rounded-lg bg-primary px-2 py-2 text-xs font-bold text-primary-foreground"
+                >
+                  السلة
+                  <ShoppingCart className="size-4" aria-hidden />
+                </button>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       </Screen>

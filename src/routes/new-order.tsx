@@ -66,8 +66,6 @@ function Section({ n, title, icon, children }: { n: number; title: string; icon:
   );
 }
 
-const PAY_URL = "https://alsouq-alshamel.vercel.app/pay";
-
 type SmsOutcome = "pending" | "accepted" | "failed" | "unknown";
 
 const inputCls = "w-full rounded-xl border bg-[#F3F6FB] px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-[#4169E1]";
@@ -263,10 +261,10 @@ function NewOrderPage() {
                   طلب منتج آخر
                   <Plus className="size-4" strokeWidth={2.6} />
                 </button>
-                <a href={`${PAY_URL}?order=${encodeURIComponent(done)}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-[#0F3A66] to-[#2E62B5] py-3 text-sm font-black text-white shadow-lg">
+                <Link to="/pay" search={{ order: done }} className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-[#0F3A66] to-[#2E62B5] py-3 text-sm font-black text-white shadow-lg">
                   <CreditCard className="size-4" />
                   طرق الدفع
-                </a>
+                </Link>
               </div>
             </section>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-bold text-[#0F3A66]">

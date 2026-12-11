@@ -1,7 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
+  Bell,
+  Bot,
+  CreditCard,
+  MapPin,
+  Plane,
+  ShieldCheck,
+  Wallet,
   ChevronLeft,
   Home,
   Link2,
@@ -35,7 +43,6 @@ const navItems = [
 ] as const;
 export default function SouqHome({
   logoSrc,
-  heroSrc,
   sheinSrc,
   aliexpressSrc,
   onOrder,
@@ -60,48 +67,43 @@ export default function SouqHome({
         {/* رأس الصفحة */}
         <header
           className="
-            flex items-center gap-3 px-5 pb-4
+            flex items-center justify-between gap-3 px-5 pb-3
             pt-[calc(env(safe-area-inset-top,0px)+1rem)]
           "
         >
-          <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1">
+          <div className="flex min-w-0 items-center gap-2">
             {logoSrc ? (
               <img
                 src={logoSrc}
                 alt="شعار السوق الشامل"
-                width={48}
-                height={48}
-                className="size-full object-contain"
+                width={44}
+                height={44}
+                className="size-11 shrink-0 rounded-xl bg-white object-contain p-0.5"
               />
             ) : (
-              <ShoppingBasket
-                className="size-10 text-[#FF8940]"
-                strokeWidth={1.8}
-                aria-hidden="true"
-              />
+              <ShoppingBasket className="size-10 text-[#FF8940]" aria-hidden="true" />
             )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[22px] font-black">
-              السوق الشامل
+            <h1 className="truncate text-[24px] font-black">
+              السوق <span className="text-[#9CC3FF]">الشامل</span>
             </h1>
-            <p className="mt-1 text-[11px] text-blue-100">
-              تسوّق عالميًا • استلم محليًا
-            </p>
           </div>
-          <Link
-            to="/account"
-            aria-label="حسابي"
-            className="
-              flex size-11 shrink-0 items-center justify-center
-              rounded-2xl border border-white/20 bg-white/10
-              transition-colors hover:bg-white/20
-              focus-visible:outline-none
-              focus-visible:ring-2 focus-visible:ring-white
-            "
-          >
-            <User className="size-5" aria-hidden="true" />
-          </Link>
+          <div className="flex shrink-0 items-center gap-1">
+            <Link
+              to="/account"
+              aria-label="المساعد وحسابي"
+              className="relative flex size-11 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Bot className="size-7" strokeWidth={1.7} aria-hidden="true" />
+              <span className="absolute right-1.5 top-1.5 flex size-3.5 items-center justify-center rounded-full bg-white text-[10px] font-black leading-none text-[#123B82]" aria-hidden="true">+</span>
+            </Link>
+            <Link
+              to="/orders"
+              aria-label="التنبيهات والطلبات"
+              className="flex size-11 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Bell className="size-6" strokeWidth={1.8} aria-hidden="true" />
+            </Link>
+          </div>
         </header>
         <main
           className="
@@ -109,73 +111,8 @@ export default function SouqHome({
             pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]
           "
         >
-          {/* البانر الرئيسي */}
-          <section
-            className="
-              relative isolate overflow-hidden rounded-[30px]
-              border border-white/20
-              bg-gradient-to-bl from-[#204FAA] to-[#102F70]
-              p-5 shadow-[0_14px_35px_rgba(5,29,78,0.24)]
-              sm:p-6
-            "
-          >
-            <div
-              aria-hidden="true"
-              className="
-                pointer-events-none absolute -left-14 -top-16
-                size-56 rounded-full border-[24px] border-white/5
-              "
-            />
-            <div className="relative grid grid-cols-[1.2fr_1fr] items-center gap-2">
-              <div className="min-w-0">
-                <p className="mb-3 text-[11px] font-bold text-[#FFB681]">
-                  عالم من الخيارات
-                </p>
-                <h2 className="text-[27px] font-black leading-[1.5] sm:text-[31px]">
-                  تسوّق عالميًا
-                  <br />
-                  <span className="text-[#FFB681]">
-                    واستلم محليًا
-                  </span>
-                </h2>
-                <p className="mt-3 text-xs leading-7 text-blue-100">
-                  اختر متجرك واترك الباقي علينا
-                </p>
-              </div>
-              <div className="flex min-w-0 items-center justify-center">
-                {heroSrc ? (
-                  <img
-                    src={heroSrc}
-                    alt="أكياس تسوّق وطرد"
-                    className="
-                      aspect-square w-full object-contain
-                      drop-shadow-[0_12px_12px_rgba(0,0,0,0.2)]
-                    "
-                    decoding="async"
-                  />
-                ) : (
-                  <div className="relative flex h-36 w-full items-center justify-center">
-                    <ShoppingBag
-                      className="
-                        absolute left-2 top-2 size-24
-                        -rotate-12 text-[#FF8940]
-                      "
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                    <Package
-                      className="
-                        absolute bottom-0 right-0 size-20
-                        rotate-6 text-[#B8CEFF]
-                      "
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
+          {/* البانر الرئيسي المتقلب */}
+          <HeroCarousel reduceMotion={Boolean(reduceMotion)} />
           {/* خطوات الطلب */}
           <section
             aria-label="خطوات الطلب"
@@ -420,5 +357,145 @@ function StoreCard({
         <ArrowLeft className="size-5" aria-hidden="true" />
       </motion.button>
     </motion.article>
+  );
+}
+
+type Slide = {
+  title: string;
+  accent: string;
+  subtitle: string;
+  to: "/international" | "/track" | "/wallet";
+  art: ReactNode;
+};
+const slides: Slide[] = [
+  {
+    title: "تسوّق عالميًا",
+    accent: "واستلم محليًا",
+    subtitle: "اختر متجرك واترك الباقي علينا",
+    to: "/international",
+    art: (
+      <img
+        src="/images/home-hero-box.png"
+        alt="صندوق شحن وأكياس متاجر عالمية"
+        className="size-full object-contain [mask-image:radial-gradient(circle,black_58%,transparent_74%)]"
+        decoding="async"
+      />
+    ),
+  },
+  {
+    title: "تتبّع شحنتك",
+    accent: "لحظة بلحظة",
+    subtitle: "من المتجر لين باب بيتك",
+    to: "/track",
+    art: (
+      <div className="relative size-full">
+        <div className="absolute inset-[14%] rounded-full bg-[#4169E1]/25 blur-xl" />
+        <Plane className="absolute right-[6%] top-[8%] size-[46%] -rotate-12 text-white" strokeWidth={1.4} aria-hidden="true" />
+        <Truck className="absolute bottom-[10%] left-[4%] size-[52%] text-[#FF8940]" strokeWidth={1.4} aria-hidden="true" />
+        <MapPin className="absolute bottom-[38%] right-[12%] size-[26%] text-[#9CC3FF]" strokeWidth={1.6} aria-hidden="true" />
+      </div>
+    ),
+  },
+  {
+    title: "ادفع بسهولة",
+    accent: "وبأمان تام",
+    subtitle: "محافظ وطرق دفع محلية معتمدة",
+    to: "/wallet",
+    art: (
+      <div className="relative size-full">
+        <div className="absolute inset-[14%] rounded-full bg-[#FF8940]/20 blur-xl" />
+        <Wallet className="absolute left-[6%] top-[14%] size-[56%] text-[#FF8940]" strokeWidth={1.4} aria-hidden="true" />
+        <CreditCard className="absolute bottom-[8%] right-[6%] size-[44%] rotate-6 text-[#9CC3FF]" strokeWidth={1.4} aria-hidden="true" />
+        <ShieldCheck className="absolute right-[12%] top-[6%] size-[30%] text-[#4ADE80]" strokeWidth={1.6} aria-hidden="true" />
+      </div>
+    ),
+  },
+];
+
+function HeroCarousel({ reduceMotion }: { reduceMotion: boolean }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => {
+      setIndex((current) => (current + 1) % slides.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const go = (step: number) =>
+    setIndex((current) => (current + step + slides.length) % slides.length);
+  const slide = slides[index] ?? slides[0]!;
+
+  return (
+    <section
+      aria-roledescription="carousel"
+      aria-label="عروض السوق الشامل"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+    >
+      <div
+        className="
+          relative isolate h-[178px] overflow-hidden rounded-[26px]
+          border border-white/10
+          bg-[linear-gradient(110deg,#25386B_0%,#172135_55%,#22293D_100%)]
+          shadow-[0_14px_35px_rgba(5,20,50,0.35)]
+        "
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 size-48 rounded-full bg-[#FF8940]/20 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-24 size-64 rounded-full border border-[#FF8940]/25" />
+        <AnimatePresence initial={false} mode="wait">
+          <motion.div
+            key={index}
+            initial={reduceMotion ? false : { opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 40 }}
+            transition={{ duration: reduceMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+            drag={reduceMotion ? false : "x"}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.25}
+            onDragEnd={(_, info) => {
+              if (info.offset.x > 50) go(1);
+              else if (info.offset.x < -50) go(-1);
+            }}
+            className="absolute inset-0"
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} من ${slides.length}`}
+          >
+            <Link
+              to={slide.to}
+              draggable={false}
+              className="grid size-full grid-cols-[1.15fr_1fr] items-center gap-1 px-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
+            >
+              <div className="min-w-0">
+                <h2 className="text-[28px] font-black leading-[1.35]">
+                  {slide.title}
+                  <br />
+                  <span className="font-bold text-[#E6EDF8]">{slide.accent}</span>
+                </h2>
+                <p className="mt-2 text-xs text-blue-100/80">{slide.subtitle}</p>
+              </div>
+              <div className="pointer-events-none h-[150px] min-w-0 select-none">{slide.art}</div>
+            </Link>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <div className="mt-3 flex items-center justify-center gap-1.5">
+        {slides.map((item, dot) => (
+          <button
+            key={item.title}
+            type="button"
+            onClick={() => setIndex(dot)}
+            aria-label={`الشريحة ${dot + 1}`}
+            aria-current={dot === index ? "true" : undefined}
+            className={`h-2 rounded-full transition-all duration-300 ${
+              dot === index ? "w-6 bg-[#FF8940]" : "w-2 bg-white/40"
+            }`}
+          />
+        ))}
+      </div>
+    </section>
   );
 }

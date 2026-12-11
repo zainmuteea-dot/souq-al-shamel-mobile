@@ -16,6 +16,12 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
 - **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
+## Hosting on Netlify
+
+`netlify.toml` selects Nitro's Netlify preset and publishes the generated `dist` directory. Nitro also packages the TanStack Start request handler as a Netlify Function, so opening or refreshing a route directly works without a static SPA fallback.
+
+The hosting configuration does not change the app's existing shared Supabase project. Sessions stored in the browser on the Lovable domain do not carry over to Netlify; users sign in again with their existing accounts.
+
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).

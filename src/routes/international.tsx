@@ -1,23 +1,23 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Box, Link2, Send, ShoppingBasket, ShoppingCart, Sun, Tag, type LucideIcon } from "lucide-react";
-import { PageHeader, Screen } from "@/components/app-shell";
+import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, Globe2, Link2, Truck } from "lucide-react";
 
-type GlobalStore = { id: string; name: string; url: string; from: string; to: string; ink?: string; Icon: LucideIcon };
-
-const STORES: GlobalStore[] = [
-  { id: "shein", name: "SHEIN", url: "https://www.shein.com", from: "#2B2B2B", to: "#000000", Icon: ShoppingBasket },
-  { id: "noon", name: "Noon", url: "https://www.noon.com", from: "#FEEE00", to: "#E7B400", ink: "#2A2100", Icon: Sun },
-  { id: "temu", name: "TEMU", url: "https://www.temu.com", from: "#FF8A1E", to: "#E25C00", Icon: Box },
-  { id: "ebay", name: "eBay", url: "https://www.ebay.com", from: "#1E7CE8", to: "#0049A6", Icon: Tag },
-  { id: "amazon", name: "Amazon", url: "https://www.amazon.com", from: "#2B3A4E", to: "#131A22", Icon: ShoppingCart },
-  { id: "aliexpress", name: "AliExpress", url: "https://www.aliexpress.com", from: "#FF3A1A", to: "#C21400", Icon: Send },
-];
+const stores = [
+  { id: "shein", name: "SHEIN", url: "https://www.shein.com", surface: "#f3f4f6" },
+  { id: "noon", name: "Noon", url: "https://www.noon.com", surface: "#feee00" },
+  { id: "temu", name: "TEMU", url: "https://www.temu.com", surface: "#fff0e4" },
+  { id: "ebay", name: "eBay", url: "https://www.ebay.com", surface: "#f1f6fe" },
+  { id: "amazon", name: "Amazon", url: "https://www.amazon.com", surface: "#232f3e" },
+  { id: "aliexpress", name: "AliExpress", url: "https://www.aliexpress.com", surface: "#fff0ee" },
+] as const;
 
 export const Route = createFileRoute("/international")({
   head: () => ({
     meta: [
       { title: "التجارة الدولية — السوق الشامل" },
-      { name: "description", content: "تسوق من أشهر المتاجر العالمية مثل شي إن وأمازون ونون، ونوصل طلبك إليك." },
+      {
+        name: "description",
+        content: "تسوق من أشهر المتاجر العالمية مثل شي إن وأمازون ونون، ونوصل طلبك إليك.",
+      },
       { property: "og:title", content: "التجارة الدولية — السوق الشامل" },
       { property: "og:description", content: "تسوق من أشهر المتاجر العالمية ونوصل طلبك إليك." },
       { property: "og:type", content: "website" },
@@ -29,57 +29,118 @@ export const Route = createFileRoute("/international")({
 
 function InternationalStores() {
   return (
-    <>
-      <PageHeader
-        title="التجارة الدولية"
-        subtitle="تسوق من أشهر المتاجر العالمية"
-        action={
-          <Link to="/stores" aria-label="رجوع" className="shrink-0 rounded-full bg-primary-foreground/15 p-2">
-            <ArrowRight className="size-5" />
-          </Link>
-        }
-      />
-      <Screen>
-        <div className="grid grid-cols-2 gap-3">
-          {STORES.map(({ id, name, url, from, to, ink, Icon }) => (
-            <a
-              key={id}
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`تسوق من ${name}، يفتح في تبويب جديد`}
-              className="flex flex-col rounded-2xl border bg-card p-3 shadow-[0_4px_14px_rgba(20,35,60,0.08)]"
-            >
-              <div className="flex items-start gap-2">
-                <span
-                  className="flex size-10 shrink-0 items-center justify-center rounded-xl shadow-sm"
-                  style={{ background: `linear-gradient(135deg, ${from}, ${to})`, color: ink ?? "#fff" }}
-                  aria-hidden="true"
-                >
-                  <Icon className="size-5" strokeWidth={2} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-black text-[#14243D]" dir="ltr" style={{ textAlign: "right" }}>{name}</p>
-                  <p className="text-[11px] leading-snug text-muted-foreground">تسوق عالمي وخيارات متنوعة</p>
-                  <p className="text-[11px] font-bold text-emerald-700">شحن 7–12 يوم</p>
-                </div>
-              </div>
-              <span className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-[#0F3A66] py-2 text-xs font-black text-white">
-                تسوق الآن
-                <ArrowLeft className="size-4" aria-hidden="true" />
-              </span>
-            </a>
-          ))}
-        </div>
+    <div
+      dir="rtl"
+      className="min-h-svh bg-[linear-gradient(160deg,#081637,#112e76_54%,#0b1942)] text-white"
+    >
+      <div className="mx-auto max-w-4xl px-4 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:px-8">
+        <header className="relative isolate overflow-hidden rounded-[28px] border border-white/15 bg-[linear-gradient(125deg,#0f287b,#214dc8_65%,#17368d)] px-5 pt-4 pb-7 shadow-[0_24px_55px_-24px_#030b25] sm:px-8 sm:pb-9">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-20 -z-10 size-64 rounded-full border border-white/15 shadow-[inset_0_0_44px_#ff9e2f22,0_0_0_18px_#ffffff0b,0_0_0_38px_#ffffff0a] sm:left-0"
+          />
+          <div className="mb-5 flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 text-xs font-bold text-[#ffcf9e] sm:text-sm">
+              <Globe2 className="size-4" aria-hidden="true" />
+              السوق الشامل
+            </span>
+            <BackButton />
+          </div>
+          <div className="border-s-[3px] border-[#ff931f] ps-3.5 sm:ps-5">
+            <h1 className="font-display text-[clamp(1.65rem,6vw,2.65rem)] leading-tight font-black">
+              التجارة الدولية
+            </h1>
+            <p className="mt-2 text-sm font-medium text-[#e4ebff] sm:text-base">
+              تسوّق من أشهر المتاجر العالمية
+            </p>
+          </div>
+        </header>
 
-        <Link
-          to="/new-order"
-          className="mt-5 flex items-center justify-center gap-2 rounded-xl border bg-card p-3 text-sm font-bold text-primary"
-        >
-          <Link2 className="size-4" aria-hidden="true" />
-          عندك رابط منتج؟ اطلبه الآن
-        </Link>
-      </Screen>
+        <main>
+          <div className="mt-6 mb-3 flex items-baseline justify-between gap-2 sm:mt-8">
+            <h2 className="font-display text-lg font-bold sm:text-xl">المتاجر العالمية</h2>
+            <span className="text-sm font-medium text-[#cbd9fc]">
+              {stores.length.toLocaleString("ar")} متاجر
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+            {stores.map(({ id, name, url, surface }) => (
+              <a
+                key={id}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`تسوق من ${name}، يفتح في تبويب جديد`}
+                className="group flex min-w-0 flex-col rounded-[21px] border border-[#d5e2ff] bg-[#f7f9ff] p-2.5 text-[#112753] shadow-[0_8px_20px_#030b2529] transition-colors hover:border-[#ff9a32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffc074] sm:p-4"
+              >
+                <div
+                  className="mb-2.5 grid h-[68px] place-items-center rounded-[14px] sm:h-[82px]"
+                  style={{ backgroundColor: surface }}
+                >
+                  <img
+                    src={`/images/international/${id}.webp`}
+                    alt=""
+                    className="h-12 w-[min(80%,7rem)] object-contain sm:h-14"
+                    decoding="async"
+                  />
+                </div>
+                <h3
+                  dir="ltr"
+                  className="text-right text-base leading-tight font-extrabold sm:text-xl"
+                >
+                  {name}
+                </h3>
+                <p className="mt-1 text-xs text-[#52617c] sm:text-sm">تسوّق عالمي وخيارات متنوعة</p>
+                <p className="mt-2 mb-3 flex items-center gap-1.5 text-xs font-bold text-[#25489d]">
+                  <Truck className="size-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    شحن <bdi>7–12</bdi> يوم
+                  </span>
+                </p>
+                <span className="mt-auto flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#ff9229] px-1 py-1.5 text-sm font-extrabold text-[#132550] transition-colors group-hover:bg-[#ffab5b]">
+                  تسوق الآن
+                  <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+                </span>
+              </a>
+            ))}
+          </div>
+
+          <Link
+            to="/new-order"
+            className="mt-5 flex min-h-14 items-center gap-2.5 rounded-2xl border border-[#ff9d4866] bg-white/5 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffc074] sm:px-4 sm:text-base"
+          >
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#ff9229]/15 text-[#ffc17d]">
+              <Link2 className="size-[17px]" aria-hidden="true" />
+            </span>
+            <span>
+              عندك رابط منتج؟ <span className="text-[#ffc17d]">اطلبه الآن</span>
+            </span>
+            <ArrowLeft className="ms-auto size-4 shrink-0 text-[#ffc17d]" aria-hidden="true" />
+          </Link>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function BackButton() {
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const className =
+    "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 text-sm font-bold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc074]";
+  const label = (
+    <>
+      <ArrowRight className="size-4" aria-hidden="true" /> رجوع
     </>
+  );
+
+  return canGoBack ? (
+    <button type="button" className={className} onClick={() => router.history.back()}>
+      {label}
+    </button>
+  ) : (
+    <Link to="/stores" className={className}>
+      {label}
+    </Link>
   );
 }

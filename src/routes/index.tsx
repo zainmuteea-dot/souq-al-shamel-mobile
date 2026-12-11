@@ -17,7 +17,7 @@ function Home() {
   const navigate = useNavigate();
   return (
     <SouqHome
-      logoSrc="/images/al-shamel-logo-mark.png"
+      logoSrc="/images/home-brand.webp"
       onOrder={(store) => {
         void navigate({ to: "/new-order", search: { store } });
       }}

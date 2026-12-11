@@ -57,18 +57,16 @@ export default function SouqHome({
     <div
       dir="rtl"
       className="
-        min-h-[100svh]
-        bg-gradient-to-br
-        from-[#4169E1] via-[#2054B5] to-[#123B82]
-        text-white
+        min-h-[100svh] text-[#f7f5f0]
+        bg-[linear-gradient(180deg,#0b5689_0%,#0b345f_45%,#12183f_100%)]
       "
     >
       <div className="mx-auto max-w-md">
         {/* رأس الصفحة */}
         <header
           className="
-            flex items-center justify-between gap-3 px-5 pb-3
-            pt-[calc(env(safe-area-inset-top,0px)+1rem)]
+            flex items-center justify-between gap-2 px-[18px]
+            pt-[calc(env(safe-area-inset-top,0px)+4px)]
           "
         >
           <div className="flex min-w-0 items-center gap-2">
@@ -78,37 +76,35 @@ export default function SouqHome({
                 alt="شعار السوق الشامل"
                 width={44}
                 height={44}
-                className="size-11 shrink-0 rounded-xl bg-white object-contain p-0.5"
+                className="h-[37px] w-[46px] shrink-0 object-contain [mask-image:radial-gradient(ellipse,black_62%,transparent_92%)]"
               />
             ) : (
               <ShoppingBasket className="size-10 text-[#FF8940]" aria-hidden="true" />
             )}
-            <h1 className="truncate text-[24px] font-black">
-              السوق <span className="text-[#9CC3FF]">الشامل</span>
-            </h1>
+            <h1 className="truncate font-display text-[21px] font-black">السوق الشامل</h1>
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <Link
               to="/account"
               aria-label="المساعد وحسابي"
-              className="relative flex size-11 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="relative flex size-11 items-center justify-center rounded-full text-[#bbc2cb] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <Bot className="size-7" strokeWidth={1.7} aria-hidden="true" />
-              <span className="absolute right-1.5 top-1.5 flex size-3.5 items-center justify-center rounded-full bg-white text-[10px] font-black leading-none text-[#123B82]" aria-hidden="true">+</span>
+              <Bot className="size-[23px]" strokeWidth={1.7} aria-hidden="true" />
+              <span className="absolute right-1.5 top-1 flex size-[11px] items-center justify-center rounded-full bg-[#d9b68d] text-[9px] font-black leading-none text-[#123b62]" aria-hidden="true">+</span>
             </Link>
             <Link
               to="/orders"
               aria-label="التنبيهات والطلبات"
-              className="flex size-11 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="flex size-11 items-center justify-center rounded-full text-[#bbc2cb] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <Bell className="size-6" strokeWidth={1.8} aria-hidden="true" />
+              <Bell className="size-[19px] fill-current" strokeWidth={1.8} aria-hidden="true" />
             </Link>
           </div>
         </header>
         <main
           className="
-            px-4 pt-2
-            pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]
+            px-4 pt-[39px]
+            pb-[calc(4.25rem+env(safe-area-inset-bottom,0px))]
           "
         >
           {/* البانر الرئيسي المتقلب */}
@@ -117,56 +113,38 @@ export default function SouqHome({
           <section
             aria-label="خطوات الطلب"
             className="
-              mt-4 flex items-center
-              rounded-2xl border border-white/15
-              bg-white/10 px-2 py-4
+              mx-1 mt-4 grid grid-cols-3 rounded-[10px] border border-white/20
+              bg-[#d6eeff]/15
             "
           >
-            {steps.map(({ label, icon: Icon, to }, index) => (
-              <div
-                key={label}
-                className="flex min-w-0 flex-1 items-center"
-              >
-                <Link to={to} className="flex flex-1 flex-col items-center gap-2 rounded-xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:scale-95">
-                  <Icon
-                    className="size-[21px] text-[#FFB681]"
-                    strokeWidth={1.7}
-                    aria-hidden="true"
-                  />
-                  <span className="text-[11px] font-bold">
-                    {label}
-                  </span>
-                </Link>
-                {index < steps.length - 1 && (
-                  <ChevronLeft
-                    className="size-4 shrink-0 text-white/40"
-                    aria-hidden="true"
-                  />
-                )}
-              </div>
+            {steps.map(({ label, icon: Icon, to }) => (
+              <Link key={label} to={to} className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-[9px] px-0.5 text-center text-[clamp(11px,3.45vw,15px)] font-medium hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70">
+                <Icon className="size-[17px] shrink-0 text-[#ff8b25]" strokeWidth={1.65} aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
             ))}
           </section>
-          <div className="mb-4 mt-7 flex items-center justify-between">
-            <h2 className="text-[23px] font-black">
+          <div className="mx-1 mb-2 mt-[17px] flex items-center justify-between">
+            <h2 className="text-[21px] font-bold">
               المتاجر العالمية
             </h2>
             <Link
               to="/stores"
               className="
                 flex items-center gap-1 rounded-lg
-                px-2 py-1 text-xs text-blue-100
+                px-1 py-1 text-[11px] text-blue-100/80
                 hover:text-white
               "
             >
               عرض الكل
-              <ChevronLeft className="size-4" aria-hidden="true" />
+              <ChevronLeft className="size-3" aria-hidden="true" />
             </Link>
           </div>
-          <div className="space-y-4">
+          <div className="mx-1 space-y-[27px]">
             <StoreCard
               name="SHEIN"
               description="أرسل رابط سلة SHEIN"
-              imageSrc={sheinSrc}
+              imageSrc={sheinSrc ?? "/images/home-shein.webp"}
               tone="warm"
               delay={0}
               reduceMotion={Boolean(reduceMotion)}
@@ -175,7 +153,7 @@ export default function SouqHome({
             <StoreCard
               name="AliExpress"
               description="اطلب منتجاتك بسهولة"
-              imageSrc={aliexpressSrc}
+              imageSrc={aliexpressSrc ?? "/images/home-aliexpress.webp"}
               tone="cool"
               delay={0.07}
               reduceMotion={Boolean(reduceMotion)}
@@ -188,14 +166,14 @@ export default function SouqHome({
       <nav
         aria-label="التنقل الرئيسي"
         className="
-          fixed inset-x-0 bottom-0 z-40
-          rounded-t-[26px] border-t border-white/80
-          bg-[#F3F9FF]
+          fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md
+          rounded-t-[15px] border-t-[3px] border-[#ffad67]
+          bg-[#def0fc]
           pb-[env(safe-area-inset-bottom,0px)]
           shadow-[0_-8px_28px_rgba(7,30,75,0.18)]
         "
       >
-        <ul className="mx-auto grid max-w-md grid-cols-4 px-2 py-2">
+        <ul className="grid grid-cols-4">
           {navItems.map(({ to, label, icon: Icon }) => {
             const active = to === "/";
             return (
@@ -204,23 +182,19 @@ export default function SouqHome({
                   to={to}
                   aria-current={active ? "page" : undefined}
                   className={`
-                    flex min-h-[64px] flex-col
-                    items-center justify-center gap-1.5
-                    rounded-2xl text-[11px] font-bold
+                    flex min-h-[55px] flex-col
+                    items-center justify-center gap-0.5
+                    rounded-xl text-[15px] font-bold leading-none
                     focus-visible:outline-none
                     focus-visible:ring-2 focus-visible:ring-[#4169E1]
-                    ${active ? "text-[#E97419]" : "text-[#55708F]"}
+                    ${active ? "text-[#b75100]" : "text-[#123b54]"}
                   `}
                 >
                   <motion.span
                     whileTap={
                       reduceMotion ? {} : { scale: 0.9 }
                     }
-                    className={`
-                      relative flex h-8 w-11
-                      items-center justify-center rounded-xl
-                      ${active ? "bg-[#FF8940]/15" : ""}
-                    `}
+                    className={`relative flex items-center justify-center ${active ? "text-[#ec790d]" : ""}`}
                   >
                     <Icon
                       className="size-[24px]"
@@ -287,25 +261,25 @@ function StoreCard({
         ease: [0.22, 1, 0.36, 1],
       }}
       className={`
-        overflow-hidden rounded-[28px]
-        border border-white/80 p-5
-        shadow-[0_10px_24px_rgba(7,28,67,0.16)]
+        relative overflow-hidden rounded-[28px] border border-white/35 px-5 pt-[17px] pb-5
+        text-[#143957]
         ${
           tone === "warm"
-            ? "bg-gradient-to-br from-[#FFF9F2] to-[#FFF0DF]"
-            : "bg-gradient-to-br from-[#F8FCFF] to-[#E5F1FF]"
+            ? "bg-[radial-gradient(circle_at_12%_84%,#fbead6_0_74px,transparent_75px),radial-gradient(circle_at_88%_24%,#f9ead7_0_67px,transparent_68px),linear-gradient(115deg,#fcf5ec,#fdf3e8)]"
+            : "bg-[radial-gradient(circle_at_12%_82%,#cae5f8_0_72px,transparent_73px),radial-gradient(circle_at_88%_22%,#cce6fa_0_67px,transparent_68px),linear-gradient(115deg,#dff2fc,#e3f3ff)]"
         }
       `}
     >
-      <div className="flex min-h-[96px] items-center gap-4">
-        <div className="flex size-[84px] shrink-0 items-center justify-center">
+      <span aria-hidden="true" className="absolute top-[18px] left-[18px] h-1.5 w-[55px] rounded-full bg-gradient-to-r from-[#ff830c] to-[#2459a4]" />
+      <div className="flex min-h-[63px] items-center gap-0.5">
+        <div className="-ms-3 flex h-[63px] w-[84px] shrink-0 items-center justify-center">
           {imageSrc ? (
             <img
               src={imageSrc}
               alt={`رسم متجر ${name}`}
               loading="lazy"
               decoding="async"
-              className="size-full object-contain"
+              className="size-full object-contain [mask-image:linear-gradient(to_right,transparent,black_7%,black_95%,transparent),linear-gradient(to_bottom,transparent,black_9%,black_91%,transparent)] [mask-composite:intersect]"
             />
           ) : tone === "warm" ? (
             <ShoppingBag
@@ -325,13 +299,12 @@ function StoreCard({
           <h3
             dir="ltr"
             className="
-              text-right text-[28px] font-black
-              tracking-tight text-[#14243D]
+              text-right text-[23px] leading-tight font-bold tracking-tight
             "
           >
             {name}
           </h3>
-          <p className="mt-2 text-[13px] leading-6 text-[#66748B]">
+          <p className="mt-1.5 text-[14px] leading-5 font-medium">
             {description}
           </p>
         </div>
@@ -341,12 +314,10 @@ function StoreCard({
         onClick={onOrder}
         whileTap={reduceMotion ? {} : { scale: 0.98 }}
         className="
-          mt-4 flex min-h-[50px] w-full
-          items-center justify-center gap-3
-          rounded-2xl
-          bg-gradient-to-l from-[#FF7F16] to-[#FF9B50]
-          px-5 py-3 text-base font-black text-[#17315A]
-          shadow-[0_5px_12px_rgba(255,137,64,0.2)]
+          mt-2 flex min-h-[49px] w-full
+          items-center justify-center gap-2
+          rounded-[17px] bg-[#ff8208]
+          px-5 py-2 text-[17px] font-bold text-[#102f53]
           transition-[filter] hover:brightness-105
           focus-visible:outline-none
           focus-visible:ring-2 focus-visible:ring-[#4169E1]
@@ -375,9 +346,9 @@ const slides: Slide[] = [
     to: "/international",
     art: (
       <img
-        src="/images/home-hero-box.png"
+        src="/images/home-reference-hero.webp"
         alt="صندوق شحن وأكياس متاجر عالمية"
-        className="size-full object-contain [mask-image:radial-gradient(circle,black_58%,transparent_74%)]"
+        className="size-full object-fill [mask-image:linear-gradient(to_right,black_83%,transparent)]"
         decoding="async"
       />
     ),
@@ -437,14 +408,12 @@ function HeroCarousel({ reduceMotion }: { reduceMotion: boolean }) {
     >
       <div
         className="
-          relative isolate h-[178px] overflow-hidden rounded-[26px]
-          border border-white/10
-          bg-[linear-gradient(110deg,#25386B_0%,#172135_55%,#22293D_100%)]
-          shadow-[0_14px_35px_rgba(5,20,50,0.35)]
+          relative isolate h-[154px] overflow-hidden rounded-[21px]
+          bg-[linear-gradient(110deg,#b06a30_0%,#17355a_32%,#112858_68%,#085687_100%)]
+          shadow-[0_0_30px_8px_rgba(235,129,45,0.4),0_15px_34px_rgba(3,23,46,0.36)]
         "
       >
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 size-48 rounded-full bg-[#FF8940]/20 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-24 size-64 rounded-full border border-[#FF8940]/25" />
+        <div aria-hidden="true" className="pointer-events-none absolute -top-[110px] -right-[75px] size-[185px] rounded-full border-[13px] border-[#1676a6]/25" />
         <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={index}
@@ -467,22 +436,22 @@ function HeroCarousel({ reduceMotion }: { reduceMotion: boolean }) {
             <Link
               to={slide.to}
               draggable={false}
-              className="grid size-full grid-cols-[1.15fr_1fr] items-center gap-1 px-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
+              className="relative flex size-full items-center px-[clamp(12px,5.25vw,22px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
             >
-              <div className="min-w-0">
-                <h2 className="text-[28px] font-black leading-[1.35]">
+              <div className="relative z-10 min-w-0 max-w-[55%]">
+                <h2 className="font-display text-[clamp(17px,6.35vw,26px)] font-black leading-[1.38]">
                   {slide.title}
                   <br />
-                  <span className="font-bold text-[#E6EDF8]">{slide.accent}</span>
+                  <span className="font-bold text-[#e7c2ad]">{slide.accent}</span>
                 </h2>
-                <p className="mt-2 text-xs text-blue-100/80">{slide.subtitle}</p>
+                <p className="mt-2 text-[clamp(10px,3.1vw,13px)] font-medium text-[#c6c5ca]">{slide.subtitle}</p>
               </div>
-              <div className="pointer-events-none h-[150px] min-w-0 select-none">{slide.art}</div>
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-[51%] select-none">{slide.art}</div>
             </Link>
           </motion.div>
         </AnimatePresence>
       </div>
-      <div className="mt-3 flex items-center justify-center gap-1.5">
+      <div className="flex h-5 items-center justify-center gap-1">
         {slides.map((item, dot) => (
           <button
             key={item.title}
@@ -490,10 +459,10 @@ function HeroCarousel({ reduceMotion }: { reduceMotion: boolean }) {
             onClick={() => setIndex(dot)}
             aria-label={`الشريحة ${dot + 1}`}
             aria-current={dot === index ? "true" : undefined}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              dot === index ? "w-6 bg-[#FF8940]" : "w-2 bg-white/40"
-            }`}
-          />
+            className="grid h-5 min-w-[9px] place-items-center rounded-full px-px focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <span aria-hidden="true" className={`h-[7px] rounded-full ${dot === index ? "w-[22px] bg-[#ff8213]" : dot === 1 ? "w-[7px] bg-[#e29043]" : "w-[7px] bg-[#f0f7ff]"}`} />
+          </button>
         ))}
       </div>
     </section>

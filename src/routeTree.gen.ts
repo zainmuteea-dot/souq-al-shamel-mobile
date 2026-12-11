@@ -19,6 +19,7 @@ import { Route as NewOrderRouteImport } from './routes/new-order'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PayRouteImport } from './routes/pay'
 import { Route as StoresRouteImport } from './routes/stores'
+import { Route as TrackRouteImport } from './routes/track'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as StoreStoreIdRouteImport } from './routes/store/$storeId'
 
@@ -72,6 +73,11 @@ const StoresRoute = StoresRouteImport.update({
   path: '/stores',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackRoute = TrackRouteImport.update({
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/orders': typeof OrdersRoute
   '/pay': typeof PayRoute
   '/stores': typeof StoresRoute
+  '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
   '/store/$storeId': typeof StoreStoreIdRoute
 }
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/orders': typeof OrdersRoute
   '/pay': typeof PayRoute
   '/stores': typeof StoresRoute
+  '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
   '/store/$storeId': typeof StoreStoreIdRoute
 }
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/orders': typeof OrdersRoute
   '/pay': typeof PayRoute
   '/stores': typeof StoresRoute
+  '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
   '/store/$storeId': typeof StoreStoreIdRoute
 }
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pay'
     | '/stores'
+    | '/track'
     | '/wallet'
     | '/store/$storeId'
   fileRoutesByTo: FileRoutesByTo
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pay'
     | '/stores'
+    | '/track'
     | '/wallet'
     | '/store/$storeId'
   id:
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pay'
     | '/stores'
+    | '/track'
     | '/wallet'
     | '/store/$storeId'
   fileRoutesById: FileRoutesById
@@ -182,6 +194,7 @@ export interface RootRouteChildren {
   OrdersRoute: typeof OrdersRoute
   PayRoute: typeof PayRoute
   StoresRoute: typeof StoresRoute
+  TrackRoute: typeof TrackRoute
   WalletRoute: typeof WalletRoute
   StoreStoreIdRoute: typeof StoreStoreIdRoute
 }
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track': {
+      id: '/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wallet': {
       id: '/wallet'
       path: '/wallet'
@@ -286,6 +306,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrdersRoute: OrdersRoute,
   PayRoute: PayRoute,
   StoresRoute: StoresRoute,
+  TrackRoute: TrackRoute,
   WalletRoute: WalletRoute,
   StoreStoreIdRoute: StoreStoreIdRoute,
 }

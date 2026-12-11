@@ -23,10 +23,10 @@ type SouqHomeProps = {
   onOrder: (store: StoreName) => void;
 };
 const steps = [
-  { label: "اختر المتجر", icon: Store },
-  { label: "أرسل الرابط", icon: Link2 },
-  { label: "تابع الطلب", icon: Truck },
-];
+  { label: "اختر المتجر", icon: Store, to: "/international" },
+  { label: "أرسل الرابط", icon: Link2, to: "/new-order" },
+  { label: "تابع الطلب", icon: Truck, to: "/track" },
+] as const;
 const navItems = [
   { to: "/", label: "الرئيسية", icon: Home },
   { to: "/stores", label: "المتجر", icon: Store },
@@ -185,12 +185,12 @@ export default function SouqHome({
               bg-white/10 px-2 py-4
             "
           >
-            {steps.map(({ label, icon: Icon }, index) => (
+            {steps.map(({ label, icon: Icon, to }, index) => (
               <div
                 key={label}
                 className="flex min-w-0 flex-1 items-center"
               >
-                <div className="flex flex-1 flex-col items-center gap-2">
+                <Link to={to} className="flex flex-1 flex-col items-center gap-2 rounded-xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:scale-95">
                   <Icon
                     className="size-[21px] text-[#FFB681]"
                     strokeWidth={1.7}
@@ -199,7 +199,7 @@ export default function SouqHome({
                   <span className="text-[11px] font-bold">
                     {label}
                   </span>
-                </div>
+                </Link>
                 {index < steps.length - 1 && (
                   <ChevronLeft
                     className="size-4 shrink-0 text-white/40"

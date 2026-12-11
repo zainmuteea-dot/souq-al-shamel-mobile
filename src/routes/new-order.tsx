@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, CheckCircle2, ChevronLeft, CircleDollarSign, Link2, MapPin, MessageSquare, Phone, Rocket, ShoppingCart, Truck, User } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, Copy, CreditCard, Plus, CircleDollarSign, Link2, MapPin, MessageSquare, Phone, Rocket, ShoppingCart, Truck, User } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, Screen, SignInPrompt } from "@/components/app-shell";
 import { useAuth } from "@/lib/auth";
@@ -66,6 +66,10 @@ function Section({ n, title, icon, children }: { n: number; title: string; icon:
   );
 }
 
+const PAY_URL = "https://alsouq-alshamel.vercel.app/pay";
+
+type SmsOutcome = "pending" | "accepted" | "failed" | "unknown";
+
 const inputCls = "w-full rounded-xl border bg-[#F3F6FB] px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-[#4169E1]";
 
 function NewOrderPage() {
@@ -80,6 +84,8 @@ function NewOrderPage() {
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const [sms, setSms] = useState<{ outcome: SmsOutcome; message: string } | null>(null);
+  const [copied, setCopied] = useState(false);
   const edited = useRef(new Set<string>());
 
   // Fill name, phone and address automatically from the customer's account.
@@ -156,13 +162,61 @@ function NewOrderPage() {
       setDone(String(data.tracking_code || code));
       window.scrollTo({ top: 0, behavior: "smooth" });
       // Same order confirmation as the website; the order is already saved whatever happens here.
-      void sb.functions.invoke("send-sms", { body: { orderId: data.id } }).catch(() => {});
+      setSms({ outcome: "pending", message: "" });
+      void sendConfirmation(data.id as string, String(data.tracking_code || code));
     } catch (err) {
       console.error(err);
       toast.error("تعذر الاتصال بالخادم، تأكد من الإنترنت وحاول مرة ثانية.");
     } finally {
       setBusy(false);
     }
+  }
+
+  async function sendConfirmation(orderId: string, code: string) {
+    try {
+      const { data, error } = await supabase().functions.invoke("send-sms", { body: { orderId } });
+      if (error) {
+        let detail = error.message || "تعذر الاتصال بخدمة الرسائل.";
+        let status: string | undefined;
+        const context = (error as unknown as { context?: unknown }).context;
+        if (context instanceof Response) {
+          try {
+            const body = await context.clone().json();
+            if (typeof body?.error === "string") detail = body.error;
+            if (typeof body?.status === "string") status = body.status;
+          } catch {
+            /* keep the generic message */
+          }
+        }
+        setSms({ outcome: status === "failed" ? "failed" : "unknown", message: detail });
+      } else if (data?.accepted === true) {
+        setSms({ outcome: "accepted", message: `قبل مزود الخدمة رسالة تأكيد تتضمن رقم التتبع ${code}. هذا لا يؤكد وصولها للهاتف.` });
+      } else {
+        setSms({
+          outcome: data?.status === "failed" ? "failed" : "unknown",
+          message: typeof data?.error === "string" ? data.error : "لم تصل نتيجة مؤكدة من خدمة الرسائل. لا تعِد تقديم الطلب.",
+        });
+      }
+    } catch {
+      setSms({ outcome: "unknown", message: "تعذّر تأكيد نتيجة رسالة التأكيد. لا تعِد تقديم الطلب." });
+    }
+  }
+
+  function copyCode() {
+    if (!done) return;
+    void navigator.clipboard?.writeText(done).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    }).catch(() => {});
+  }
+
+  function resetForm() {
+    setDone(null);
+    setSms(null);
+    setUrl("");
+    setPrice("");
+    setNotes("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   const amount = Number(price);
@@ -183,14 +237,44 @@ function NewOrderPage() {
         {!user ? (
           <SignInPrompt text="سجّل دخولك لتقديم الطلب" />
         ) : done ? (
-          <div className="rounded-2xl border bg-card p-6 text-center">
-            <CheckCircle2 className="mx-auto size-14 text-emerald-600" />
-            <h2 className="mt-3 text-lg font-black">تم استلام طلبك</h2>
-            <p className="mt-2 text-sm text-muted-foreground">رقم التتبع</p>
-            <p dir="ltr" className="mt-1 text-2xl font-black text-[#0F3A66]">{done}</p>
-            <p className="mt-3 text-xs text-muted-foreground">احتفظ برقم التتبع، وسنتواصل معك لتأكيد الطلب.</p>
-            <Link to="/" className="mt-5 block rounded-xl bg-primary py-3 font-bold text-primary-foreground">الرجوع للصفحة الرئيسية</Link>
-          </div>
+          <>
+            <section className="rounded-3xl border bg-card px-5 py-7 text-center shadow-[0_8px_24px_rgba(20,35,60,0.08)]">
+              <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-gradient-to-b from-[#34C77B] to-[#1E9E5A] text-white shadow-[0_6px_16px_rgba(30,158,90,0.35)]">
+                <Check className="size-9" strokeWidth={3} />
+              </div>
+              <h2 className="mt-4 text-lg font-black text-[#14243D]">تم إرسال واستلام طلبك بنجاح! 🎉</h2>
+              <p className="mt-2 text-xs text-muted-foreground">تم تسجيل طلبك في النظام. احتفظ برقم التتبع لمراجعة الطلب والدفع.</p>
+              {sms && (
+                <div role="status" aria-live="polite" className="mt-4 rounded-xl border border-[#F5C77E] bg-[#FFF6E5] px-3 py-2.5 text-right text-xs font-bold leading-5 text-[#9A5B00]">
+                  {sms.message || "جارٍ تسجيل نتيجة رسالة التأكيد…"}
+                </div>
+              )}
+              <div className="mx-auto mt-5 max-w-[260px] rounded-2xl border-2 border-dashed border-[#9DB6E0] bg-[#F3F7FD] px-4 py-3">
+                <p className="text-xs text-muted-foreground">رقم تتبع طلبك:</p>
+                <div className="mt-1 flex items-center justify-center gap-2">
+                  <span dir="ltr" className="text-2xl font-black tracking-wide text-[#0F3A66]">{done}</span>
+                  <button type="button" onClick={copyCode} aria-label="نسخ رقم التتبع" className="rounded-lg bg-[#E1EAF8] p-1.5 text-[#0F3A66]">
+                    {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+                  </button>
+                </div>
+              </div>
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <button type="button" onClick={resetForm} className="flex items-center justify-center gap-2 rounded-2xl border-2 border-[#F2B34B] bg-card py-3 text-sm font-black text-[#14243D]">
+                  طلب منتج آخر
+                  <Plus className="size-4" strokeWidth={2.6} />
+                </button>
+                <a href={`${PAY_URL}?order=${encodeURIComponent(done)}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-[#0F3A66] to-[#2E62B5] py-3 text-sm font-black text-white shadow-lg">
+                  <CreditCard className="size-4" />
+                  طرق الدفع
+                </a>
+              </div>
+            </section>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-bold text-[#0F3A66]">
+              <span className="flex items-center gap-1"><Check className="size-3.5 text-emerald-600" /> فحص ومطابقة أصلية</span>
+              <span className="flex items-center gap-1"><Truck className="size-3.5 text-[#FF7F16]" /> توصيل لكافة المدن</span>
+              <span className="flex items-center gap-1"><Check className="size-3.5 text-emerald-600" /> تأكيد بالواتساب</span>
+            </div>
+          </>
         ) : (
           <form onSubmit={submit} className="space-y-3">
             <Section n={1} title="تفاصيل السلة" icon={<ShoppingCart className="size-5 text-[#0F3A66]" />}>

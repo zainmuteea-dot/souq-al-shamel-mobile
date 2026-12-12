@@ -290,7 +290,7 @@ export function ShamelBotButton() {
   );
 }
 
-function ShamelBotChat({ onClose }: { onClose: () => void }) {
+export function ShamelBotChat({ onClose }: { onClose: () => void }) {
   const [msgs, setMsgs] = useState<Msg[]>([{ from: "bot", text: CHAT_WELCOME }]);
   const [text, setText] = useState("");
   const [session, setSession] = useState<ChatSession | null>(null);

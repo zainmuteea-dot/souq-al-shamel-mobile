@@ -18,7 +18,8 @@ export function BottomNav() {
   const { items } = useCart();
   const count = items.reduce((n, i) => n + i.quantity, 0);
   // الرئيسية تعرض شريطها السفلي الخاص
-  if (path === "/account" || path === "/") return null;
+  const search = useRouterState({ select: (s) => s.location.search as { login?: boolean } });
+  if (path === "/" || (path === "/account" && search.login)) return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t-4 border-brand-orange bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(0,0,0,0.15)]">
       <ul className="mx-auto grid max-w-md grid-cols-4">
@@ -89,7 +90,7 @@ export function SignInPrompt({ text }: { text: string }) {
   return (
     <div className="mx-auto mt-10 max-w-sm rounded-2xl border bg-card p-6 text-center">
       <p className="mb-4 font-bold">{text}</p>
-      <Link to="/account" className="inline-block rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground">
+      <Link to="/account" search={{ login: true }} className="inline-block rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground">
         تسجيل الدخول
       </Link>
     </div>

@@ -1,15 +1,243 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Eye, EyeOff, LockKeyhole, Phone, Star } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  BadgeCheck,
+  ChevronDown,
+  ChevronLeft,
+  CircleCheck,
+  Contact,
+  CreditCard,
+  Eye,
+  EyeOff,
+  Headset,
+  Hourglass,
+  LockKeyhole,
+  LogIn,
+  LogOut,
+  MapPin,
+  Moon,
+  Phone,
+  PlaneLanding,
+  ShieldCheck,
+  ShoppingCart,
+  Star,
+  Tag,
+  User,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { signIn, useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { pageHead } from "@/lib/meta";
+import { isDarkTheme, setDarkTheme } from "@/lib/theme";
+import { BlueRobotMascot, ShamelBotChat } from "@/components/shamel-bot";
+
+type AccountSearch = { login?: boolean };
 
 export const Route = createFileRoute("/account")({
-  head: () => pageHead("تسجيل الدخول", "ادخل إلى حسابك في السوق الشامل برقم الجوال وكلمة المرور مباشرة."),
+  head: () => pageHead("حسابي", "تابع طلباتك وأدر حسابك في السوق الشامل."),
+  validateSearch: (search: Record<string, unknown>): AccountSearch =>
+    [true, 1, "1", "true"].includes(search["login"] as never) ? { login: true } : {},
   component: AccountPage,
 });
+
+const SITE = "https://alsouq-alshamel.vercel.app";
+const APP_VERSION = "1.0.4";
+
+function AccountPage() {
+  const { login } = Route.useSearch();
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const showLogin = !!login && !user && !loading;
+  if (showLogin) {
+    return <LoginView onBack={() => void navigate({ to: "/account", search: {}, replace: true })} />;
+  }
+  return <AccountHub />;
+}
+
+const ORDER_STATES: { label: string; icon: LucideIcon }[] = [
+  { label: "غير مدفوع", icon: CreditCard },
+  { label: "قيد المراجعة", icon: Hourglass },
+  { label: "قيد الشراء", icon: ShoppingCart },
+  { label: "تم الشحن", icon: PlaneLanding },
+  { label: "تم التسليم", icon: CircleCheck },
+];
+
+function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mt-6 mb-2 flex items-center justify-between px-1">
+      <h2 className="text-sm font-bold text-muted-foreground">{children}</h2>
+      {action}
+    </div>
+  );
+}
+
+function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+      <Icon className="size-5" aria-hidden />
+    </span>
+  );
+}
+
+function Chevron() {
+  return (
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground">
+      <ChevronLeft className="size-4" aria-hidden />
+    </span>
+  );
+}
+
+function MenuRow({ icon, label, onClick, href, extra }: { icon: LucideIcon; label: string; onClick?: () => void; href?: string; extra?: ReactNode }) {
+  const body = (
+    <>
+      <RowIcon icon={icon} />
+      <span className="min-w-0 flex-1 truncate text-right text-base font-bold">{label}</span>
+      {extra}
+      <Chevron />
+    </>
+  );
+  const cls = "flex w-full items-center gap-3 px-4 py-3.5 transition-colors active:bg-accent/60";
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer" className={cls}>
+        {body}
+      </a>
+    );
+  }
+  return (
+    <button type="button" onClick={onClick} className={cls}>
+      {body}
+    </button>
+  );
+}
+
+function AccountHub() {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const [chatOpen, setChatOpen] = useState(false);
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(isDarkTheme()), []);
+
+  const goLogin = () => void navigate({ to: "/account", search: { login: true } });
+  const requireUser = (action: () => void) => () => (user ? action() : goLogin());
+  const openSite = (path: string) => () => window.open(`${SITE}${path}`, "_blank", "noopener,noreferrer");
+  const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
+  const name = String(meta["full_name"] ?? meta["name"] ?? "").trim();
+
+  return (
+    <main className="mx-auto min-h-screen max-w-md bg-background px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-32 text-foreground">
+      <h1 className="px-1 font-display text-3xl font-black">حسابي</h1>
+
+      <section className="mt-4 rounded-3xl border border-border bg-card p-4 shadow-sm">
+        {loading ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">جارٍ التحميل…</p>
+        ) : user ? (
+          <div className="flex items-center gap-3">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+              <BadgeCheck className="size-6" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-lg font-black">{name || "أهلًا بك"}</p>
+              <p className="truncate text-sm text-muted-foreground" dir="ltr">{user.phone ? `+${user.phone.replace(/^\+/, "")}` : user.email}</p>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-3">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+                <User className="size-6" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-lg font-black">أنت تتصفح كزائر</p>
+                <p className="text-sm text-muted-foreground">سجّل الدخول لمتابعة طلباتك وإدارة حسابك.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={goLogin}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground shadow-md transition-transform active:scale-[0.98]"
+            >
+              <LogIn className="size-5" aria-hidden />
+              تسجيل الدخول / إنشاء حساب
+            </button>
+          </>
+        )}
+      </section>
+
+      <SectionTitle
+        action={
+          <Link to="/orders" className="flex items-center gap-0.5 text-sm font-bold text-primary">
+            عرض الكل
+            <ChevronLeft className="size-4" aria-hidden />
+          </Link>
+        }
+      >
+        متابعة الطلبات
+      </SectionTitle>
+      <section className="grid grid-cols-5 gap-1 rounded-3xl border border-border bg-card px-2 py-4 shadow-sm">
+        {ORDER_STATES.map(({ label, icon: Icon }) => (
+          <Link key={label} to="/orders" className="flex flex-col items-center gap-2 text-center">
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-accent text-primary">
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <span className="text-[11px] font-bold leading-tight">{label}</span>
+          </Link>
+        ))}
+      </section>
+
+      <SectionTitle>إدارة الحساب</SectionTitle>
+      <section className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+        <MenuRow icon={Contact} label="الملف الشخصي" onClick={requireUser(openSite("/account/profile"))} />
+        <MenuRow icon={MapPin} label="العناوين" onClick={requireUser(openSite("/account/addresses"))} />
+        <MenuRow icon={Wallet} label="الرصيد" onClick={requireUser(() => void navigate({ to: "/wallet" }))} />
+        <MenuRow icon={Tag} label="الكوبونات التخفيض" onClick={() => toast.info("لا توجد كوبونات متاحة حاليًا.")} />
+      </section>
+
+      <SectionTitle>التطبيق والدعم</SectionTitle>
+      <section className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+        <MenuRow
+          icon={Headset}
+          label="تواصل معنا"
+          onClick={() => setChatOpen(true)}
+          extra={
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent" aria-hidden>
+              <BlueRobotMascot size={30} />
+            </span>
+          }
+        />
+        <MenuRow
+          icon={Moon}
+          label="مظهر التطبيق"
+          onClick={() => {
+            const next = !dark;
+            setDarkTheme(next);
+            setDark(next);
+          }}
+          extra={<span className="shrink-0 text-xs font-bold text-muted-foreground">{dark ? "داكن" : "فاتح"}</span>}
+        />
+        <MenuRow icon={ShieldCheck} label="سياسة الخصوصية" href={`${SITE}/privacy`} />
+      </section>
+
+      {user && (
+        <button
+          type="button"
+          onClick={() => void supabase().auth.signOut().then(() => toast.success("تم تسجيل الخروج."))}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl border border-destructive/30 bg-card py-3.5 font-bold text-destructive"
+        >
+          <LogOut className="size-5" aria-hidden />
+          تسجيل الخروج
+        </button>
+      )}
+
+      <p className="mt-6 text-center text-xs text-muted-foreground">الإصدار {APP_VERSION}</p>
+
+      {chatOpen && <ShamelBotChat onClose={() => setChatOpen(false)} />}
+    </main>
+  );
+}
 
 function MarketLogo() {
   return (
@@ -32,7 +260,7 @@ function MarketLogo() {
   );
 }
 
-function AccountPage() {
+function LoginView({ onBack }: { onBack: () => void }) {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [phone, setPhone] = useState("");
@@ -46,7 +274,7 @@ function AccountPage() {
     try {
       await signIn(phone, password);
       toast.success("أهلًا بك في السوق الشامل!");
-      void navigate({ to: "/" });
+      void navigate({ to: "/account", search: {}, replace: true });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "تعذر تسجيل الدخول. حاول مرة أخرى.");
     } finally {
@@ -61,6 +289,14 @@ function AccountPage() {
       <div className="pointer-events-none absolute top-44 -right-44 size-96 rounded-full border-[24px] border-brand-blue/40" aria-hidden />
       <div className="pointer-events-none absolute bottom-16 -left-32 size-72 rounded-full border-[16px] border-brand-orange/20" aria-hidden />
 
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label="رجوع إلى حسابي"
+        className="absolute top-[calc(env(safe-area-inset-top)+1rem)] right-4 z-10 flex size-10 items-center justify-center rounded-full bg-white/10 text-brand-cream"
+      >
+        <ArrowRight className="size-5" aria-hidden />
+      </button>
       <div className="relative mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-md flex-col justify-center">
         <div className="mb-8">
           <MarketLogo />

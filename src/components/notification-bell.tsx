@@ -217,6 +217,7 @@ export function NotificationBell() {
                 <p className="text-sm font-bold">سجّل الدخول لعرض إشعاراتك</p>
                 <Link
                   to="/account"
+                  search={{ login: true }}
                   onClick={() => setOpen(false)}
                   className="mt-3 inline-block rounded-full bg-[#FF8940] px-5 py-2 text-sm font-black text-white"
                 >

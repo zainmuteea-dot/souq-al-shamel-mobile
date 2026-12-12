@@ -3,8 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
-  Bell,
-  Bot,
   CreditCard,
   MapPin,
   Plane,
@@ -22,6 +20,8 @@ import {
   User,
 } from "lucide-react";
 import { useCart } from "@/lib/cart";
+import { ShamelBotButton } from "@/components/shamel-bot";
+import { NotificationBell } from "@/components/notification-bell";
 type StoreName = "shein" | "aliexpress";
 type SouqHomeProps = {
   logoSrc?: string;
@@ -84,21 +84,8 @@ export default function SouqHome({
             <h1 className="truncate font-display text-[21px] font-black">السوق الشامل</h1>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <Link
-              to="/account"
-              aria-label="المساعد وحسابي"
-              className="relative flex size-11 items-center justify-center rounded-full text-[#bbc2cb] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              <Bot className="size-[23px]" strokeWidth={1.7} aria-hidden="true" />
-              <span className="absolute right-1.5 top-1 flex size-[11px] items-center justify-center rounded-full bg-[#d9b68d] text-[9px] font-black leading-none text-[#123b62]" aria-hidden="true">+</span>
-            </Link>
-            <Link
-              to="/orders"
-              aria-label="التنبيهات والطلبات"
-              className="flex size-11 items-center justify-center rounded-full text-[#bbc2cb] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              <Bell className="size-[19px] fill-current" strokeWidth={1.8} aria-hidden="true" />
-            </Link>
+            <ShamelBotButton />
+            <NotificationBell />
           </div>
         </header>
         <main

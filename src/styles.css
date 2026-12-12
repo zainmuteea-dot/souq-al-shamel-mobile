@@ -171,3 +171,16 @@
     color: var(--color-foreground);
   }
 }
+
+/* شامِل بوت والجرس */
+.blue-robot-character { display: block; filter: drop-shadow(0 4px 10px rgba(2, 132, 199, 0.35)); }
+.robot-beacon { animation: beacon-glow 1.6s ease-in-out infinite alternate; }
+.robot-eye { transform-origin: center; transform-box: fill-box; animation: robot-blink 4s infinite; }
+.bot-float { animation: robot-float 2.4s ease-in-out infinite; }
+.bot-pop-in { animation: bot-pop-in 0.22s ease-out both; }
+@keyframes robot-float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+@keyframes robot-blink { 0%,94%,98%,100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes beacon-glow { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes bot-pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes bell-ring { 0%,60%,100% { transform: rotate(0); } 10%,30% { transform: rotate(14deg); } 20%,40% { transform: rotate(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .bot-float, .robot-eye, .robot-beacon, .bot-pop-in { animation: none; } }

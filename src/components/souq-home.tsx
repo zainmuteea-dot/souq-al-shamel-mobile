@@ -31,7 +31,7 @@ type SouqHomeProps = {
   onOrder: (store: StoreName) => void;
 };
 const steps = [
-  { label: "اختر المتجر", icon: Store, to: "/international" },
+  { label: "اطلب الآن", icon: ShoppingBag, to: "/international" },
   { label: "أرسل الرابط", icon: Link2, to: "/new-order" },
   { label: "تابع الطلب", icon: Truck, to: "/track" },
 ] as const;

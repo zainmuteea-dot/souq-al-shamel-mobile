@@ -39,8 +39,16 @@ function trackingCode(): string {
 }
 
 export const Route = createFileRoute("/new-order")({
-  validateSearch: (search: Record<string, unknown>): { store?: string | undefined } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { store?: string | undefined; url?: string | undefined; price?: string | number | undefined; currency?: string | undefined } => ({
     store: typeof search["store"] === "string" ? (search["store"] as string) : undefined,
+    url: typeof search["url"] === "string" ? (search["url"] as string) : undefined,
+    price:
+      typeof search["price"] === "number" || (typeof search["price"] === "string" && search["price"] !== "")
+        ? (search["price"] as string | number)
+        : undefined,
+    currency: typeof search["currency"] === "string" ? (search["currency"] as string) : undefined,
   }),
   head: () => ({
     meta: [
@@ -71,11 +79,13 @@ type SmsOutcome = "pending" | "accepted" | "failed" | "unknown";
 const inputCls = "w-full rounded-xl border bg-[#F3F6FB] px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-[#4169E1]";
 
 function NewOrderPage() {
-  const { store } = Route.useSearch();
+  const { store, url: presetUrl, price: presetPrice, currency: presetCurrency } = Route.useSearch();
   const { user } = useAuth();
-  const [url, setUrl] = useState("");
-  const [price, setPrice] = useState("");
-  const [currency, setCurrency] = useState<Currency>("SAR");
+  const [url, setUrl] = useState(presetUrl ?? "");
+  const [price, setPrice] = useState(presetPrice != null ? String(presetPrice) : "");
+  const [currency, setCurrency] = useState<Currency>(
+    presetCurrency === "USD" || presetCurrency === "YER" || presetCurrency === "SAR" ? presetCurrency : "SAR",
+  );
   const [address, setAddress] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");

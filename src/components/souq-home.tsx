@@ -22,6 +22,8 @@ import {
 import { useCart } from "@/lib/cart";
 import { ShamelBotButton } from "@/components/shamel-bot";
 import { NotificationBell } from "@/components/notification-bell";
+import { useQuery } from "@tanstack/react-query";
+import { fetchIntlProducts, INTL_CURRENCY_LABEL, INTL_STORE_LABEL, type IntlProduct } from "@/lib/intl-products";
 type StoreName = "shein" | "aliexpress";
 type SouqHomeProps = {
   logoSrc?: string;
@@ -147,6 +149,7 @@ export default function SouqHome({
               onOrder={() => onOrder("aliexpress")}
             />
           </div>
+          <IntlProductsSection />
         </main>
       </div>
       {/* التنقل السفلي */}
@@ -453,5 +456,58 @@ function HeroCarousel({ reduceMotion }: { reduceMotion: boolean }) {
         ))}
       </div>
     </section>
+  );
+}
+
+function IntlProductsSection() {
+  const { data } = useQuery({ queryKey: ["intl-products"], queryFn: fetchIntlProducts, staleTime: 60_000 });
+  if (!data?.length) return null;
+  return (
+    <section aria-label="منتجات دولية مختارة" className="mx-1 mt-7">
+      <h2 className="mb-3 text-[21px] font-bold">منتجات مختارة</h2>
+      <ul className="grid grid-cols-2 gap-3">
+        {data.map((p) => (
+          <IntlProductCard key={p.id} product={p} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function priceText(value: number, currency: string) {
+  return `${value.toLocaleString("ar")} ${INTL_CURRENCY_LABEL[currency] ?? currency}`;
+}
+
+function IntlProductCard({ product: p }: { product: IntlProduct }) {
+  const discount = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
+  return (
+    <li className="flex flex-col overflow-hidden rounded-[18px] bg-white text-[#14243D] shadow-[0_8px_22px_rgba(3,20,50,0.25)]">
+      <div className="relative aspect-square w-full shrink-0 bg-slate-100">
+        <img src={p.image_url} alt={p.name} loading="lazy" className="absolute inset-0 size-full object-cover" />
+        {discount > 0 && (
+          <span className="absolute right-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-black text-white">-{discount}%</span>
+        )}
+        <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white" dir="ltr">
+          {INTL_STORE_LABEL[p.store] ?? p.store}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-2.5">
+        <p className="line-clamp-2 min-h-[2.5em] text-[13px] font-bold leading-tight">{p.name}</p>
+        <p className="mb-2 mt-1 text-[14px] font-black text-[#0b5689]">
+          {priceText(p.price, p.currency)}
+          {discount > 0 && p.old_price && (
+            <span className="mr-1.5 text-[11px] font-medium text-slate-400 line-through">{priceText(p.old_price, p.currency)}</span>
+          )}
+        </p>
+        <Link
+          to="/new-order"
+          search={{ store: p.store, url: p.product_url, price: p.price, currency: p.currency }}
+          className="mt-auto flex min-h-[36px] items-center justify-center gap-1 rounded-xl bg-[#ff8a00] text-[13px] font-black text-white active:scale-[0.98]"
+        >
+          اطلب الآن
+          <ArrowLeft className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </li>
   );
 }

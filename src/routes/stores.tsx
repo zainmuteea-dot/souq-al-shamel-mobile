@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Globe2, MapPin, Package, Percent, ShoppingBag, Store, Tag } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowLeft } from "lucide-react";
 
 const OFFERS_URL = "https://alsouq-alshamel.vercel.app/deals";
 
@@ -18,17 +17,18 @@ export const Route = createFileRoute("/stores")({
 
 function StoresHub() {
   return (
-    <div dir="rtl" className="min-h-[100svh] bg-gradient-to-b from-[#1F4FA8] via-[#183F8C] to-[#102C66] text-white">
-      <div className="mx-auto max-w-md px-4 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
-        <header className="mb-6 flex items-center gap-3">
+    <div dir="rtl" className="relative min-h-[100svh] overflow-hidden bg-gradient-to-b from-[#1F4FA8] via-[#183F8C] to-[#102C66] text-white">
+      {/* خطوط زخرفية خفيفة في الخلفية */}
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full border-[18px] border-white/5" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-[55%] size-80 rounded-full border-[14px] border-[#FF8940]/20" />
+
+      <div className="relative mx-auto max-w-md px-4 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
+        <header className="mb-8 flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <h1 className="text-[24px] font-black leading-tight">كل تجارتك في مكان واحد</h1>
-            <p className="mt-2 text-sm text-blue-100">اختر وجهتك وابدأ التسوّق</p>
+            <h1 className="text-[28px] font-black leading-tight">كل تجارتك في مكان واحد</h1>
+            <p className="mt-2 text-base text-blue-100/80">اختر وجهتك وابدأ التسوّق</p>
           </div>
-          <div className="relative size-16 shrink-0" aria-hidden="true">
-            <ShoppingBag className="absolute right-0 top-0 size-12 text-[#FF8940]" strokeWidth={1.6} />
-            <Package className="absolute bottom-0 left-0 size-9 text-[#FFC48F]" strokeWidth={1.6} />
-          </div>
+          <img src="/images/stores/stores-header.png" alt="" aria-hidden="true" className="h-20 w-auto shrink-0 object-contain" />
         </header>
 
         <div className="grid grid-cols-2 gap-3">
@@ -37,46 +37,30 @@ function StoresHub() {
             subtitle="شي إن وغيرها"
             tone="warm"
             to="/international"
-            art={
-              <div className="relative mx-auto size-28" aria-hidden="true">
-                <Globe2 className="size-28 text-[#2E63C8]" strokeWidth={1.2} />
-                <MapPin className="absolute -top-1 right-6 size-8 fill-[#FF8940] text-[#E06B12]" strokeWidth={1.6} />
-                <ShoppingBag className="absolute -bottom-1 -left-1 size-9 text-[#FF8940]" strokeWidth={1.6} />
-                <Package className="absolute -right-1 bottom-2 size-8 text-[#D79D69]" strokeWidth={1.6} />
-              </div>
-            }
+            image="/images/stores/stores-global.png"
           />
           <HubCard
             title="التجارة المحلية"
             subtitle="متاجر محلية"
             tone="cool"
             to="/local"
-            art={
-              <div className="relative mx-auto size-28" aria-hidden="true">
-                <Store className="size-28 text-[#2E63C8]" strokeWidth={1.2} />
-                <Package className="absolute -bottom-1 -right-1 size-9 text-[#FF8940]" strokeWidth={1.6} />
-                <Package className="absolute -bottom-1 left-0 size-7 text-[#D79D69]" strokeWidth={1.6} />
-              </div>
-            }
+            image="/images/stores/stores-local.png"
           />
         </div>
 
-        <h2 className="mb-3 mt-8 text-[20px] font-black">العروض والتخفيضات</h2>
+        <h2 className="mb-3 mt-8 text-[24px] font-black">العروض والتخفيضات</h2>
         <a
           href={OFFERS_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-4 overflow-hidden rounded-[26px] border border-white/15 bg-gradient-to-l from-[#1E4A9C] to-[#2B5DBA] p-4 shadow-[0_10px_24px_rgba(5,20,60,0.3)]"
+          className="relative flex min-h-[130px] items-center gap-3 overflow-hidden rounded-[26px] border border-white/15 bg-gradient-to-l from-[#1E4A9C] to-[#2B5DBA] p-4 shadow-[0_10px_24px_rgba(5,20,60,0.3)]"
         >
-          <div className="min-w-0 flex-1">
-            <p className="text-lg font-black">اكتشف عروض المتاجر</p>
-            <span className="mt-3 inline-block rounded-full bg-[#F6DCC4] px-5 py-2 text-sm font-black text-[#5A3418]">استكشف العروض</span>
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full border-[10px] border-[#FF8940]/60" />
+          <div className="relative min-w-0 flex-1">
+            <p className="text-xl font-black">اكتشف عروض المتاجر</p>
+            <span className="mt-4 inline-block rounded-full bg-[#F6DCC4] px-6 py-2.5 text-base font-black text-[#5A3418]">استكشف العروض</span>
           </div>
-          <div className="relative size-24 shrink-0" aria-hidden="true">
-            <Package className="size-20 text-[#FFB681]" strokeWidth={1.3} />
-            <Tag className="absolute bottom-1 left-0 size-8 text-[#FF8940]" strokeWidth={1.6} />
-            <Percent className="absolute right-0 top-0 size-7 rounded-full bg-[#FF8940] p-1 text-white" strokeWidth={2.4} />
-          </div>
+          <img src="/images/stores/stores-offers.png" alt="" aria-hidden="true" className="relative h-28 w-auto shrink-0 object-contain" />
         </a>
       </div>
     </div>
@@ -87,40 +71,34 @@ function HubCard({
   title,
   subtitle,
   tone,
-  art,
+  image,
   to,
-  href,
 }: {
   title: string;
   subtitle: string;
   tone: "warm" | "cool";
-  art: ReactNode;
-  to?: "/local" | "/international";
-  href?: string;
+  image: string;
+  to: "/local" | "/international";
 }) {
-  const cls = `relative flex min-h-[300px] flex-col overflow-hidden rounded-[28px] border border-white/70 p-4 text-[#14243D] shadow-[0_12px_28px_rgba(5,20,60,0.3)] ${
-    tone === "warm" ? "bg-gradient-to-b from-[#FFF4E8] to-[#FFE6CF]" : "bg-gradient-to-b from-[#EEF6FF] to-[#DCEBFF]"
-  }`;
-  const body = (
-    <>
+  return (
+    <Link
+      to={to}
+      aria-label={title}
+      className={`relative flex min-h-[320px] flex-col overflow-hidden rounded-[28px] border border-white/70 p-4 text-[#14243D] shadow-[0_12px_28px_rgba(5,20,60,0.3)] ${
+        tone === "warm" ? "bg-gradient-to-b from-[#FFF4E8] to-[#FFE6CF]" : "bg-gradient-to-b from-[#EEF6FF] to-[#DCEBFF]"
+      }`}
+    >
       <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-10 size-32 rounded-full bg-white/50" />
-      <div className="relative flex flex-1 items-center justify-center py-2">{art}</div>
-      <h3 className="relative text-[22px] font-black leading-snug">{title}</h3>
-      <p className="relative mt-1 text-sm text-[#55657E]">{subtitle}</p>
+      <div className="relative flex flex-1 items-center justify-center">
+        <img src={image} alt="" aria-hidden="true" className="h-36 w-full object-contain" />
+      </div>
+      <h3 className="relative mt-2 text-[26px] font-black leading-tight">{title}</h3>
+      <p className="relative mt-2 text-base text-[#3D4B63]">{subtitle}</p>
       <span
         className={`relative mt-4 flex size-10 items-center justify-center rounded-full text-white ${tone === "warm" ? "bg-[#FF8940]" : "bg-[#2E63C8]"}`}
       >
         <ArrowLeft className="size-5" aria-hidden="true" />
       </span>
-    </>
-  );
-  return to ? (
-    <Link to={to} className={cls} aria-label={title}>
-      {body}
     </Link>
-  ) : (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={title}>
-      {body}
-    </a>
   );
 }

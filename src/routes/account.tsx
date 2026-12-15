@@ -33,6 +33,7 @@ import { supabase } from "@/lib/supabase";
 import { pageHead } from "@/lib/meta";
 import { isDarkTheme, setDarkTheme } from "@/lib/theme";
 import { BlueRobotMascot, ShamelBotChat } from "@/components/shamel-bot";
+import type { OrderFilter } from "@/lib/order-filters";
 
 type AccountSearch = { login?: boolean };
 
@@ -57,12 +58,12 @@ function AccountPage() {
   return <AccountHub />;
 }
 
-const ORDER_STATES: { label: string; icon: LucideIcon }[] = [
-  { label: "غير مدفوع", icon: CreditCard },
-  { label: "قيد المراجعة", icon: Hourglass },
-  { label: "قيد الشراء", icon: ShoppingCart },
-  { label: "تم الشحن", icon: PlaneLanding },
-  { label: "تم التسليم", icon: CircleCheck },
+const ORDER_STATES: { label: string; icon: LucideIcon; status: OrderFilter }[] = [
+  { label: "غير مدفوع", icon: CreditCard, status: "unpaid" },
+  { label: "قيد المراجعة", icon: Hourglass, status: "review" },
+  { label: "قيد الشراء", icon: ShoppingCart, status: "buying" },
+  { label: "تم الشحن", icon: PlaneLanding, status: "shipped" },
+  { label: "تم التسليم", icon: CircleCheck, status: "delivered" },
 ];
 
 function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
@@ -123,7 +124,6 @@ function AccountHub() {
 
   const goLogin = () => void navigate({ to: "/account", search: { login: true } });
   const requireUser = (action: () => void) => () => (user ? action() : goLogin());
-  const openSite = (path: string) => () => window.open(`${SITE}${path}`, "_blank", "noopener,noreferrer");
   const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
   const name = String(meta["full_name"] ?? meta["name"] ?? "").trim();
 
@@ -135,7 +135,7 @@ function AccountHub() {
         {loading ? (
           <p className="py-6 text-center text-sm text-muted-foreground">جارٍ التحميل…</p>
         ) : user ? (
-          <div className="flex items-center gap-3">
+          <Link to="/profile" className="flex items-center gap-3" aria-label="الملف الشخصي">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
               <BadgeCheck className="size-6" aria-hidden />
             </span>
@@ -143,7 +143,8 @@ function AccountHub() {
               <p className="truncate text-lg font-black">{name || "أهلًا بك"}</p>
               <p className="truncate text-sm text-muted-foreground" dir="ltr">{user.phone ? `+${user.phone.replace(/^\+/, "")}` : user.email}</p>
             </div>
-          </div>
+            <Chevron />
+          </Link>
         ) : (
           <>
             <div className="flex items-center gap-3">
@@ -169,7 +170,7 @@ function AccountHub() {
 
       <SectionTitle
         action={
-          <Link to="/orders" className="flex items-center gap-0.5 text-sm font-bold text-primary">
+          <Link to="/orders" search={{}} className="flex items-center gap-0.5 text-sm font-bold text-primary">
             عرض الكل
             <ChevronLeft className="size-4" aria-hidden />
           </Link>
@@ -178,8 +179,8 @@ function AccountHub() {
         متابعة الطلبات
       </SectionTitle>
       <section className="grid grid-cols-5 gap-1 rounded-3xl border border-border bg-card px-2 py-4 shadow-sm">
-        {ORDER_STATES.map(({ label, icon: Icon }) => (
-          <Link key={label} to="/orders" className="flex flex-col items-center gap-2 text-center">
+        {ORDER_STATES.map(({ label, icon: Icon, status }) => (
+          <Link key={label} to="/orders" search={{ status }} className="flex flex-col items-center gap-2 text-center">
             <span className="flex size-11 items-center justify-center rounded-2xl bg-accent text-primary">
               <Icon className="size-5" aria-hidden />
             </span>
@@ -190,10 +191,10 @@ function AccountHub() {
 
       <SectionTitle>إدارة الحساب</SectionTitle>
       <section className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-        <MenuRow icon={Contact} label="الملف الشخصي" onClick={requireUser(openSite("/account/profile"))} />
-        <MenuRow icon={MapPin} label="العناوين" onClick={requireUser(openSite("/account/addresses"))} />
+        <MenuRow icon={Contact} label="الملف الشخصي" onClick={requireUser(() => void navigate({ to: "/profile" }))} />
+        <MenuRow icon={MapPin} label="العناوين" onClick={requireUser(() => void navigate({ to: "/addresses" }))} />
         <MenuRow icon={Wallet} label="الرصيد" onClick={requireUser(() => void navigate({ to: "/wallet" }))} />
-        <MenuRow icon={Tag} label="الكوبونات التخفيض" onClick={() => toast.info("لا توجد كوبونات متاحة حاليًا.")} />
+        <MenuRow icon={Tag} label="كوبونات التخفيض" onClick={() => void navigate({ to: "/coupons" })} />
       </section>
 
       <SectionTitle>التطبيق والدعم</SectionTitle>

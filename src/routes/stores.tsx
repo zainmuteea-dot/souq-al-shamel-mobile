@@ -28,7 +28,7 @@ function StoresHub() {
             <h1 className="text-[28px] font-black leading-tight">كل تجارتك في مكان واحد</h1>
             <p className="mt-2 text-base text-blue-100/80">اختر وجهتك وابدأ التسوّق</p>
           </div>
-          <img src="/images/stores/stores-header.png" alt="" aria-hidden="true" className="h-20 w-auto shrink-0 object-contain" />
+          <img src="/images/stores-header.png" alt="" aria-hidden="true" className="h-20 w-auto shrink-0 object-contain" />
         </header>
 
         <div className="grid grid-cols-2 gap-3">
@@ -37,14 +37,14 @@ function StoresHub() {
             subtitle="شي إن وغيرها"
             tone="warm"
             to="/international"
-            image="/images/stores/stores-global.png"
+            image="/images/stores-global.png"
           />
           <HubCard
             title="التجارة المحلية"
             subtitle="متاجر محلية"
             tone="cool"
             to="/local"
-            image="/images/stores/stores-local.png"
+            image="/images/stores-local.png"
           />
         </div>
 
@@ -58,9 +58,9 @@ function StoresHub() {
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full border-[10px] border-[#FF8940]/60" />
           <div className="relative min-w-0 flex-1">
             <p className="text-xl font-black">اكتشف عروض المتاجر</p>
-            <span className="mt-4 inline-block rounded-full bg-[#F6DCC4] px-6 py-2.5 text-base font-black text-[#5A3418]">استكشف العروض</span>
+            <span className="mt-4 inline-block whitespace-nowrap rounded-full bg-[#F6DCC4] px-5 py-2.5 text-base font-black text-[#5A3418]">استكشف العروض</span>
           </div>
-          <img src="/images/stores/stores-offers.png" alt="" aria-hidden="true" className="relative h-28 w-auto shrink-0 object-contain" />
+          <img src="/images/stores-offers.png" alt="" aria-hidden="true" className="relative h-28 w-auto shrink-0 object-contain" />
         </a>
       </div>
     </div>

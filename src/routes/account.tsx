@@ -243,20 +243,12 @@ function AccountHub() {
 function MarketLogo() {
   return (
     <div className="flex flex-col items-center text-brand-cream" aria-label="السوق الشامل">
-      <div className="relative">
-        <Star className="absolute -top-1 -left-3 size-5 fill-brand-orange text-brand-orange" aria-hidden />
-        <svg viewBox="0 0 220 150" className="h-32 w-48" role="img" aria-label="شعار السوق الشامل">
-          <path d="M25 25h25l25 74h91l20-55H66" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M76 99l24-64h47l23 64M105 67h48" fill="none" stroke="currentColor" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M85 116h78" fill="none" stroke="var(--color-brand-orange)" strokeWidth="10" strokeLinecap="round" />
-          <circle cx="88" cy="130" r="14" fill="var(--color-brand-orange)" />
-          <circle cx="88" cy="130" r="6" fill="var(--color-brand-navy)" />
-          <circle cx="157" cy="130" r="14" fill="var(--color-brand-orange)" />
-          <circle cx="157" cy="130" r="6" fill="var(--color-brand-navy)" />
-          <path d="M96 24h29" fill="none" stroke="var(--color-brand-orange)" strokeWidth="8" strokeLinecap="round" />
-        </svg>
-      </div>
-      <p className="-mt-1 font-display text-4xl font-black tracking-tight">السوق الشامل</p>
+      <img
+        src="/images/al-shamel-logo-mark-clear.png"
+        alt="شعار السوق الشامل"
+        className="h-36 w-auto object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
+      />
+      <p className="mt-3 font-display text-[42px] font-black leading-none tracking-tight">السوق الشامل</p>
     </div>
   );
 }
@@ -268,14 +260,16 @@ function LoginView({ onBack }: { onBack: () => void }) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [accountType, setAccountType] = useState<"customer" | "merchant">("customer");
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
       await signIn(phone, password);
-      toast.success("أهلًا بك في السوق الشامل!");
-      void navigate({ to: "/account", search: {}, replace: true });
+      toast.success(accountType === "merchant" ? "أهلًا بك في لوحة التاجر!" : "أهلًا بك في السوق الشامل!");
+      if (accountType === "merchant") void navigate({ to: "/merchant", replace: true });
+      else void navigate({ to: "/account", search: {}, replace: true });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "تعذر تسجيل الدخول. حاول مرة أخرى.");
     } finally {
@@ -284,11 +278,12 @@ function LoginView({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-brand-navy px-5 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)] text-brand-ink">
+    <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#123A82] via-brand-navy to-[#0B1E4A] px-5 pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)] text-brand-ink">
       <div className="pointer-events-none absolute -top-28 -right-32 size-80 rounded-full border-[28px] border-brand-blue/50" aria-hidden />
       <div className="pointer-events-none absolute top-24 -left-40 size-80 rounded-full border-[18px] border-brand-orange/25" aria-hidden />
       <div className="pointer-events-none absolute top-44 -right-44 size-96 rounded-full border-[24px] border-brand-blue/40" aria-hidden />
       <div className="pointer-events-none absolute bottom-16 -left-32 size-72 rounded-full border-[16px] border-brand-orange/20" aria-hidden />
+      <div className="pointer-events-none absolute top-[38%] -right-20 size-56 rounded-full bg-brand-orange/25 blur-3xl" aria-hidden />
 
       <button
         type="button"
@@ -322,13 +317,13 @@ function LoginView({ onBack }: { onBack: () => void }) {
             </div>
           ) : (
             <div className="relative">
-              <h1 className="text-center font-display text-3xl font-black">أهلًا بعودتك</h1>
-              <p className="mt-2 text-center text-base text-brand-ink/75">سجّل دخولك برقم الجوال وكلمة المرور</p>
+              <h1 className="text-right font-display text-[34px] font-black leading-tight">أهلًا بعودتك</h1>
+              <p className="mt-2 text-right text-lg text-brand-ink/80">سجّل دخولك برقم الجوال وكلمة المرور</p>
 
               <form onSubmit={submit} className="mt-7 space-y-5">
-                <label className="block text-right text-sm font-bold">
+                <label className="block text-right text-base font-bold">
                   رقم الجوال
-                  <span className="mt-2 flex h-14 items-center rounded-2xl border border-brand-ink/20 bg-card px-3 shadow-sm focus-within:border-brand-orange focus-within:ring-2 focus-within:ring-brand-orange/20">
+                  <span className="mt-2 flex h-14 items-center rounded-full border border-brand-ink/20 bg-[#F4F1EC] px-3 shadow-sm focus-within:border-brand-orange focus-within:ring-2 focus-within:ring-brand-orange/20">
                     <Phone className="ml-2 size-5 shrink-0 text-brand-ink/45" aria-hidden />
                     <input
                       required
@@ -337,12 +332,12 @@ function LoginView({ onBack }: { onBack: () => void }) {
                       type="tel"
                       inputMode="numeric"
                       autoComplete="tel-national"
-                      placeholder="77 000 0000"
+                      placeholder="رقم الجوال"
                       aria-label="رقم الجوال"
-                      className="min-w-0 flex-1 bg-transparent text-left text-lg font-medium outline-none placeholder:text-brand-ink/35"
+                      className="min-w-0 flex-1 bg-transparent text-right text-lg font-medium outline-none placeholder:text-brand-ink/40"
                       dir="ltr"
                     />
-                    <span className="mr-2 flex shrink-0 items-center gap-1 border-r border-brand-ink/15 pr-3 text-sm font-bold" dir="ltr">
+                    <span className="mr-2 flex shrink-0 items-center gap-1 border-r border-brand-ink/15 pr-3 text-base font-bold" dir="ltr">
                       +967
                       <ChevronDown className="size-4 text-brand-ink/45" aria-hidden />
                     </span>
@@ -350,9 +345,9 @@ function LoginView({ onBack }: { onBack: () => void }) {
                   <span className="mt-1.5 block text-xs font-normal text-brand-ink/55">9 أرقام يبدأ بـ 7، دون رمز تحقق</span>
                 </label>
 
-                <label className="block text-right text-sm font-bold">
+                <label className="block text-right text-base font-bold">
                   كلمة المرور
-                  <span className="mt-2 flex h-14 items-center rounded-2xl border border-brand-ink/20 bg-card px-3 shadow-sm focus-within:border-brand-orange focus-within:ring-2 focus-within:ring-brand-orange/20">
+                  <span className="mt-2 flex h-14 items-center rounded-full border border-brand-ink/20 bg-[#F4F1EC] px-3 shadow-sm focus-within:border-brand-orange focus-within:ring-2 focus-within:ring-brand-orange/20">
                     <LockKeyhole className="ml-2 size-5 shrink-0 text-brand-ink/45" aria-hidden />
                     <input
                       required
@@ -377,12 +372,12 @@ function LoginView({ onBack }: { onBack: () => void }) {
                   </span>
                 </label>
 
-                <div className="text-left">
+                <div className="-mt-2 text-left">
                   <a
                     href="https://alsouq-alshamel.vercel.app/forgot-password"
                     target="_blank"
                     rel="noreferrer"
-                    className="text-sm font-medium text-brand-ink/65 underline decoration-brand-ink/25 underline-offset-4"
+                    className="text-sm font-bold text-brand-ink/60"
                   >
                     نسيت كلمة المرور؟
                   </a>
@@ -390,17 +385,45 @@ function LoginView({ onBack }: { onBack: () => void }) {
 
                 <button
                   disabled={busy}
-                  className="w-full rounded-2xl bg-brand-orange py-4 font-display text-xl font-black text-brand-navy shadow-lg shadow-brand-orange/25 transition-transform active:scale-[0.98] disabled:opacity-60"
+                  className="w-full rounded-full bg-gradient-to-b from-[#FF9A3D] to-[#F57C12] py-4 font-display text-2xl font-black text-brand-navy shadow-lg shadow-brand-orange/25 transition-transform active:scale-[0.98] disabled:opacity-60"
                 >
                   {busy ? "جارٍ الدخول…" : "تسجيل الدخول"}
                 </button>
+
+                <fieldset className="pt-1">
+                  <legend className="sr-only">نوع الحساب</legend>
+                  <div className="flex items-center justify-center gap-10">
+                    {([
+                      ["customer", "عميل"],
+                      ["merchant", "تاجر"],
+                    ] as const).map(([value, label]) => (
+                      <label key={value} className="flex cursor-pointer items-center gap-2 text-lg font-bold">
+                        <input
+                          type="radio"
+                          name="account-type"
+                          value={value}
+                          checked={accountType === value}
+                          onChange={() => setAccountType(value)}
+                          className="peer sr-only"
+                        />
+                        <span
+                          aria-hidden
+                          className="flex size-6 items-center justify-center rounded-full border-2 border-brand-ink/35 bg-white peer-checked:border-brand-orange peer-focus-visible:ring-2 peer-focus-visible:ring-brand-orange/40"
+                        >
+                          <span className={`size-3 rounded-full ${accountType === value ? "bg-brand-orange" : "bg-transparent"}`} />
+                        </span>
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               </form>
             </div>
           )}
         </section>
 
         {!user && !loading && (
-          <p className="mt-5 text-center text-sm text-brand-cream">
+          <p className="mt-5 text-center text-base text-brand-cream">
             ليس لديك حساب؟{" "}
             <a
               href="https://alsouq-alshamel.vercel.app/register"

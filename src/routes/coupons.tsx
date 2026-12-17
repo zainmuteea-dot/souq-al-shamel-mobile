@@ -21,7 +21,7 @@ function CouponsPage() {
       />
       <Screen>
         <div className="mt-6 rounded-3xl border bg-card p-8 text-center">
-          <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-accent text-primary">
+          <span className="mx-auto flex size-16 items-center justify-center icon-tile icon-tile-orange rounded-2xl">
             <Tag className="size-8" aria-hidden />
           </span>
           <p className="mt-4 font-display text-lg font-black">لا توجد كوبونات متاحة حاليًا</p>

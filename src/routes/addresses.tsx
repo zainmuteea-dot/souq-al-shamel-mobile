@@ -90,7 +90,7 @@ function AddressesPage() {
               <ul className="space-y-3">
                 {list.data.map((a) => (
                   <li key={a.id} className="flex items-start gap-3 rounded-2xl border bg-card p-4">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
+                    <span className="flex size-10 shrink-0 items-center justify-center icon-tile icon-tile-blue rounded-xl">
                       <MapPin className="size-5" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">

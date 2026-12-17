@@ -14,6 +14,7 @@ import {
   LockKeyhole,
   LogIn,
   LogOut,
+  Pencil,
   MapPin,
   Moon,
   Phone,
@@ -33,6 +34,7 @@ import { supabase } from "@/lib/supabase";
 import { pageHead } from "@/lib/meta";
 import { isDarkTheme, setDarkTheme } from "@/lib/theme";
 import { BlueRobotMascot, ShamelBotChat } from "@/components/shamel-bot";
+import { NotificationBell } from "@/components/notification-bell";
 import type { OrderFilter } from "@/lib/order-filters";
 
 type AccountSearch = { login?: boolean };
@@ -69,15 +71,15 @@ const ORDER_STATES: { label: string; icon: LucideIcon; status: OrderFilter }[] =
 function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mt-6 mb-2 flex items-center justify-between px-1">
-      <h2 className="text-sm font-bold text-muted-foreground">{children}</h2>
+      <h2 className="font-display text-lg font-black text-brand-navy">{children}</h2>
       {action}
     </div>
   );
 }
 
-function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
+function RowIcon({ icon: Icon, tone = "orange" }: { icon: LucideIcon; tone?: "orange" | "blue" | undefined }) {
   return (
-    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
+    <span className={`icon-tile size-11 ${tone === "orange" ? "icon-tile-orange" : "icon-tile-blue"}`}>
       <Icon className="size-5" aria-hidden />
     </span>
   );
@@ -85,22 +87,22 @@ function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
 
 function Chevron() {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-white text-brand-orange">
       <ChevronLeft className="size-4" aria-hidden />
     </span>
   );
 }
 
-function MenuRow({ icon, label, onClick, href, extra }: { icon: LucideIcon; label: string; onClick?: () => void; href?: string; extra?: ReactNode }) {
+function MenuRow({ icon, label, onClick, href, extra, tone }: { icon: LucideIcon; label: string; onClick?: () => void; href?: string; extra?: ReactNode; tone?: "orange" | "blue" }) {
   const body = (
     <>
-      <RowIcon icon={icon} />
-      <span className="min-w-0 flex-1 truncate text-right text-base font-bold">{label}</span>
+      <RowIcon icon={icon} tone={tone} />
+      <span className="min-w-0 flex-1 truncate text-right text-base font-bold text-brand-navy">{label}</span>
       {extra}
       <Chevron />
     </>
   );
-  const cls = "flex w-full items-center gap-3 px-4 py-3.5 transition-colors active:bg-accent/60";
+  const cls = "flex w-full items-center gap-3 px-4 py-3.5 transition-colors active:bg-accent";
   if (href) {
     return (
       <a href={href} target="_blank" rel="noreferrer" className={cls}>
@@ -129,37 +131,54 @@ function AccountHub() {
 
   return (
     <main className="mx-auto min-h-screen max-w-md bg-background px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-32 text-foreground">
-      <h1 className="px-1 font-display text-3xl font-black">حسابي</h1>
+      <div className="flex items-start justify-between gap-3 px-1">
+        <div>
+          <h1 className="font-display text-3xl font-black text-brand-navy">حسابي</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">إدارة حسابك وتفضيلاتك</p>
+        </div>
+        <div className="rounded-full bg-white text-brand-navy shadow-md ring-1 ring-border">
+          <NotificationBell />
+        </div>
+      </div>
 
-      <section className="mt-4 rounded-3xl border border-border bg-card p-4 shadow-sm">
+      <section className="relative mt-4 overflow-hidden rounded-3xl bg-gradient-to-l from-[#0B2A5C] via-[#123F8C] to-[#1E57B5] p-4 text-white shadow-lg shadow-[#0F3A66]/25">
+        <div className="pointer-events-none absolute -top-12 -left-10 size-40 rounded-full bg-white/10" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-16 left-24 size-40 rounded-full bg-brand-orange/20 blur-2xl" aria-hidden />
         {loading ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">جارٍ التحميل…</p>
+          <p className="relative py-6 text-center text-sm text-white/80">جارٍ التحميل…</p>
         ) : user ? (
-          <Link to="/profile" className="flex items-center gap-3" aria-label="الملف الشخصي">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
-              <BadgeCheck className="size-6" aria-hidden />
+          <div className="relative flex items-center gap-3">
+            <span className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FFA048] to-[#E8620A] font-display text-2xl font-black text-white ring-4 ring-white/25">
+              {(name || "؟").charAt(0).toUpperCase()}
+              <BadgeCheck className="absolute -bottom-1 -left-1 size-6 rounded-full bg-white p-0.5 text-[#123F8C]" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-lg font-black">{name || "أهلًا بك"}</p>
-              <p className="truncate text-sm text-muted-foreground" dir="ltr">{user.phone ? `+${user.phone.replace(/^\+/, "")}` : user.email}</p>
+              <p className="truncate font-display text-xl font-black">{name || "أهلًا بك"}</p>
+              <p className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-sm font-bold" dir="ltr">
+                <Phone className="size-3.5 shrink-0" aria-hidden />
+                <span className="truncate">{user.phone ? `+${user.phone.replace(/^\+/, "")}` : user.email}</span>
+              </p>
             </div>
-            <Chevron />
-          </Link>
+            <Link to="/profile" className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-black text-brand-navy shadow-md" aria-label="الملف الشخصي">
+              <Pencil className="size-4" aria-hidden />
+              تعديل
+            </Link>
+          </div>
         ) : (
           <>
-            <div className="flex items-center gap-3">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
-                <User className="size-6" aria-hidden />
+            <div className="relative flex items-center gap-3">
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FFA048] to-[#E8620A] text-white ring-4 ring-white/25">
+                <User className="size-7" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-lg font-black">أنت تتصفح كزائر</p>
-                <p className="text-sm text-muted-foreground">سجّل الدخول لمتابعة طلباتك وإدارة حسابك.</p>
+                <p className="font-display text-lg font-black">أنت تتصفح كزائر</p>
+                <p className="text-sm text-white/80">سجّل الدخول لمتابعة طلباتك وإدارة حسابك.</p>
               </div>
             </div>
             <button
               type="button"
               onClick={goLogin}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 font-bold text-primary-foreground shadow-md transition-transform active:scale-[0.98]"
+              className="relative mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 font-black text-primary-foreground shadow-md transition-transform active:scale-[0.98]"
             >
               <LogIn className="size-5" aria-hidden />
               تسجيل الدخول / إنشاء حساب
@@ -170,7 +189,7 @@ function AccountHub() {
 
       <SectionTitle
         action={
-          <Link to="/orders" search={{}} className="flex items-center gap-0.5 text-sm font-bold text-primary">
+          <Link to="/orders" search={{}} className="flex items-center gap-0.5 text-sm font-black text-brand-orange">
             عرض الكل
             <ChevronLeft className="size-4" aria-hidden />
           </Link>
@@ -179,28 +198,29 @@ function AccountHub() {
         متابعة الطلبات
       </SectionTitle>
       <section className="grid grid-cols-5 gap-1 rounded-3xl border border-border bg-card px-2 py-4 shadow-sm">
-        {ORDER_STATES.map(({ label, icon: Icon, status }) => (
+        {ORDER_STATES.map(({ label, icon: Icon, status }, i) => (
           <Link key={label} to="/orders" search={{ status }} className="flex flex-col items-center gap-2 text-center">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-accent text-primary">
-              <Icon className="size-5" aria-hidden />
+            <span className={`icon-tile size-12 rounded-2xl ${i % 2 === 0 ? "icon-tile-orange" : "icon-tile-blue"}`}>
+              <Icon className="size-6" aria-hidden />
             </span>
-            <span className="text-[11px] font-bold leading-tight">{label}</span>
+            <span className="text-[11px] font-bold leading-tight text-brand-navy">{label}</span>
           </Link>
         ))}
       </section>
 
       <SectionTitle>إدارة الحساب</SectionTitle>
       <section className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-        <MenuRow icon={Contact} label="الملف الشخصي" onClick={requireUser(() => void navigate({ to: "/profile" }))} />
-        <MenuRow icon={MapPin} label="العناوين" onClick={requireUser(() => void navigate({ to: "/addresses" }))} />
-        <MenuRow icon={Wallet} label="الرصيد" onClick={requireUser(() => void navigate({ to: "/wallet" }))} />
-        <MenuRow icon={Tag} label="كوبونات التخفيض" onClick={() => void navigate({ to: "/coupons" })} />
+        <MenuRow icon={Contact} label="الملف الشخصي" tone="orange" onClick={requireUser(() => void navigate({ to: "/profile" }))} />
+        <MenuRow icon={MapPin} label="العناوين" tone="blue" onClick={requireUser(() => void navigate({ to: "/addresses" }))} />
+        <MenuRow icon={Wallet} label="الرصيد" tone="orange" onClick={requireUser(() => void navigate({ to: "/wallet" }))} />
+        <MenuRow icon={Tag} label="كوبونات التخفيض" tone="blue" onClick={() => void navigate({ to: "/coupons" })} />
       </section>
 
       <SectionTitle>التطبيق والدعم</SectionTitle>
       <section className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
         <MenuRow
           icon={Headset}
+          tone="blue"
           label="تواصل معنا"
           onClick={() => setChatOpen(true)}
           extra={
@@ -211,6 +231,7 @@ function AccountHub() {
         />
         <MenuRow
           icon={Moon}
+          tone="orange"
           label="مظهر التطبيق"
           onClick={() => {
             const next = !dark;
@@ -219,16 +240,18 @@ function AccountHub() {
           }}
           extra={<span className="shrink-0 text-xs font-bold text-muted-foreground">{dark ? "داكن" : "فاتح"}</span>}
         />
-        <MenuRow icon={ShieldCheck} label="سياسة الخصوصية" href={`${SITE}/privacy`} />
+        <MenuRow icon={ShieldCheck} tone="blue" label="سياسة الخصوصية" href={`${SITE}/privacy`} />
       </section>
 
       {user && (
         <button
           type="button"
           onClick={() => void supabase().auth.signOut().then(() => toast.success("تم تسجيل الخروج."))}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl border border-destructive/30 bg-card py-3.5 font-bold text-destructive"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl border border-[#F5B5BC] bg-[#FFEEF0] py-3.5 font-display text-lg font-black text-[#D61F33] shadow-sm"
         >
-          <LogOut className="size-5" aria-hidden />
+          <span className="flex size-8 items-center justify-center rounded-full bg-white text-[#D61F33]">
+            <LogOut className="size-4.5" aria-hidden />
+          </span>
           تسجيل الخروج
         </button>
       )}
@@ -323,7 +346,7 @@ function LoginView({ onBack }: { onBack: () => void }) {
               <form onSubmit={submit} className="mt-7 space-y-5">
                 <label className="block text-right text-base font-bold">
                   رقم الجوال
-                  <span className="mt-2 flex h-14 items-center rounded-full border border-brand-ink/20 bg-[#F4F1EC] px-3 shadow-sm focus-within:border-brand-orange focus-within:ring-2 focus-within:ring-brand-orange/20">
+                  <span className="mt-2 flex h-14 items-center rounded-full border border-brand-ink/20 bg-[#F1F6FD] px-3 shadow-sm focus-within:border-brand-orange focus-within:ring-2 focus-within:ring-brand-orange/20">
                     <Phone className="ml-2 size-5 shrink-0 text-brand-ink/45" aria-hidden />
                     <input
                       required
@@ -347,7 +370,7 @@ function LoginView({ onBack }: { onBack: () => void }) {
 
                 <label className="block text-right text-base font-bold">
                   كلمة المرور
-                  <span className="mt-2 flex h-14 items-center rounded-full border border-brand-ink/20 bg-[#F4F1EC] px-3 shadow-sm focus-within:border-brand-orange focus-within:ring-2 focus-within:ring-brand-orange/20">
+                  <span className="mt-2 flex h-14 items-center rounded-full border border-brand-ink/20 bg-[#F1F6FD] px-3 shadow-sm focus-within:border-brand-orange focus-within:ring-2 focus-within:ring-brand-orange/20">
                     <LockKeyhole className="ml-2 size-5 shrink-0 text-brand-ink/45" aria-hidden />
                     <input
                       required

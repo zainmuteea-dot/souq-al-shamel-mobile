@@ -21,8 +21,11 @@ export function BottomNav() {
   const search = useRouterState({ select: (s) => s.location.search as { login?: boolean } });
   if (path === "/" || (path === "/account" && search.login)) return null;
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-border bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(15,58,102,0.12)]">
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+    <nav
+      aria-label="التنقل الرئيسي"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md rounded-t-[15px] border-t-[3px] border-[#ffad67] bg-[#def0fc] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_28px_rgba(7,30,75,0.18)]"
+    >
+      <ul className="grid grid-cols-4">
         {tabs.map(({ to, label, icon: Icon }) => {
           const active =
             to === "/" ? path === "/" : to === "/stores" ? path.startsWith("/stores") || path.startsWith("/store/") || path.startsWith("/local") || path.startsWith("/international") : path.startsWith(to);
@@ -30,20 +33,22 @@ export function BottomNav() {
             <li key={to}>
               <Link
                 to={to}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex flex-col items-center gap-0.5 py-1.5 text-xs font-bold",
-                  active ? "text-brand-orange" : "text-brand-ink",
+                  "flex min-h-[55px] flex-col items-center justify-center gap-0.5 rounded-xl text-[15px] font-bold leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4169E1]",
+                  active ? "text-[#b75100]" : "text-[#123b54]",
                 )}
               >
-                <span className={cn("flex size-10 items-center justify-center rounded-full transition-colors", active && "bg-brand-orange/15")}>
-                  <Icon className="size-6" strokeWidth={active ? 2.4 : 2} aria-hidden />
+                <span className={cn("relative flex items-center justify-center", active && "text-[#ec790d]")}>
+                  <Icon className="size-[24px]" strokeWidth={active ? 2 : 1.7} aria-hidden />
+                  {to === "/cart" && count > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF8940] px-1 text-[10px] text-[#17315A] ring-2 ring-[#F3F9FF]">
+                      <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+                      <span className="sr-only">{count} قطعة في السلة</span>
+                    </span>
+                  )}
                 </span>
                 {label}
-                {to === "/cart" && count > 0 && (
-                  <span className="absolute top-0.5 left-1/2 ml-2 min-w-5 rounded-full bg-brand-orange px-1 text-center text-[10px] font-black text-white ring-2 ring-white">
-                    {count}
-                  </span>
-                )}
               </Link>
             </li>
           );

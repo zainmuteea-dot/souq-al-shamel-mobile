@@ -68,25 +68,25 @@ export default function SouqHome({
         {/* رأس الصفحة */}
         <header
           className="
-            flex items-center justify-between gap-2 px-[18px]
-            pt-[calc(env(safe-area-inset-top,0px)+4px)]
+            flex min-h-[64px] items-center justify-between gap-3 px-3.5 pb-2.5
+            pt-[calc(env(safe-area-inset-top,0px)+10px)] sm:px-5
           "
         >
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             {logoSrc ? (
               <img
                 src={logoSrc}
                 alt="شعار السوق الشامل"
                 width={44}
                 height={44}
-                className="h-[48px] w-[58px] shrink-0 object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+                className="h-[42px] w-[48px] shrink-0 object-contain [mask-image:radial-gradient(ellipse,black_62%,transparent_92%)]"
               />
             ) : (
               <ShoppingBasket className="size-10 text-[#FF8940]" aria-hidden="true" />
             )}
-            <h1 className="truncate font-display text-[25px] font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]">السوق الشامل</h1>
+            <h1 className="whitespace-nowrap font-display text-[18px] leading-tight min-[360px]:text-[21px] min-[400px]:text-[23px] sm:text-[24px] font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]">السوق الشامل</h1>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 min-[380px]:gap-3">
             <ShamelBotButton />
             <NotificationBell />
           </div>

@@ -167,10 +167,10 @@ export function NotificationBell() {
         onClick={() => setOpen((o) => !o)}
         aria-label={unread.length ? `الإشعارات، ${unread.length} غير مقروء` : "الإشعارات"}
         aria-expanded={open}
-        className="relative flex size-11 items-center justify-center rounded-full text-[#bbc2cb] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        className="relative flex size-11 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white shadow-[0_4px_12px_rgba(0,0,0,0.25)] transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
         <Bell
-          className={`size-[19px] fill-current ${unread.length ? "animate-[bell-ring_1.8s_ease-in-out_infinite] text-white" : ""}`}
+          className={`size-[24px] fill-current text-white ${unread.length ? "animate-[bell-ring_1.8s_ease-in-out_infinite]" : ""}`}
           strokeWidth={1.8}
           aria-hidden="true"
         />

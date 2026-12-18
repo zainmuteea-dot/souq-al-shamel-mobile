@@ -79,14 +79,14 @@ export default function SouqHome({
                 alt="شعار السوق الشامل"
                 width={44}
                 height={44}
-                className="h-[37px] w-[46px] shrink-0 object-contain [mask-image:radial-gradient(ellipse,black_62%,transparent_92%)]"
+                className="h-[48px] w-[58px] shrink-0 object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
               />
             ) : (
               <ShoppingBasket className="size-10 text-[#FF8940]" aria-hidden="true" />
             )}
-            <h1 className="truncate font-display text-[21px] font-black">السوق الشامل</h1>
+            <h1 className="truncate font-display text-[25px] font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]">السوق الشامل</h1>
           </div>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-2">
             <ShamelBotButton />
             <NotificationBell />
           </div>

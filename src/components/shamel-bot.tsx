@@ -238,11 +238,11 @@ export function ShamelBotButton() {
         onClick={() => setStage((s) => (s === "closed" ? "greeting" : "closed"))}
         aria-label="شامِل بوت - المساعد"
         aria-expanded={stage !== "closed"}
-        className="relative flex size-11 items-center justify-center rounded-full text-[#bbc2cb] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        className="relative flex size-11 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white shadow-[0_4px_12px_rgba(0,0,0,0.25)] transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
-        <Bot className="size-[23px]" strokeWidth={1.7} aria-hidden="true" />
+        <Bot className="size-[26px]" strokeWidth={2.2} aria-hidden="true" />
         <span
-          className="absolute right-1.5 top-1 flex size-[11px] items-center justify-center rounded-full bg-[#d9b68d] text-[9px] font-black leading-none text-[#123b62]"
+          className="absolute -right-0.5 -top-0.5 flex size-[13px] items-center justify-center rounded-full bg-[#FF8940] ring-2 ring-[#0b5689] text-[9px] font-black leading-none text-[#123b62]"
           aria-hidden="true"
         >
           +

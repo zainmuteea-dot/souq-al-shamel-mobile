@@ -25,7 +25,7 @@ import { ShamelBotButton } from "@/components/shamel-bot";
 import { NotificationBell } from "@/components/notification-bell";
 import { useQuery } from "@tanstack/react-query";
 import { fetchIntlProducts, INTL_CURRENCY_LABEL, INTL_STORE_LABEL, type IntlProduct } from "@/lib/intl-products";
-type StoreName = "shein" | "aliexpress";
+type StoreName = "shein" | "aliexpress" | "noon" | "temu" | "ebay" | "amazon";
 type SouqHomeProps = {
   logoSrc?: string;
   heroSrc?: string;
@@ -149,6 +149,42 @@ export default function SouqHome({
               delay={0.07}
               reduceMotion={Boolean(reduceMotion)}
               onOrder={() => onOrder("aliexpress")}
+            />
+            <StoreCard
+              name="Amazon"
+              description="تسوق من أمازون العالمي"
+              imageSrc="/images/international/amazon.webp"
+              tone="warm"
+              delay={0.14}
+              reduceMotion={Boolean(reduceMotion)}
+              onOrder={() => onOrder("amazon")}
+            />
+            <StoreCard
+              name="Noon"
+              description="منتجات نون بأسعار مميزة"
+              imageSrc="/images/international/noon.webp"
+              tone="cool"
+              delay={0.21}
+              reduceMotion={Boolean(reduceMotion)}
+              onOrder={() => onOrder("noon")}
+            />
+            <StoreCard
+              name="TEMU"
+              description="عروض TEMU توصلك لين بابك"
+              imageSrc="/images/international/temu.webp"
+              tone="warm"
+              delay={0.28}
+              reduceMotion={Boolean(reduceMotion)}
+              onOrder={() => onOrder("temu")}
+            />
+            <StoreCard
+              name="eBay"
+              description="اطلب من eBay بسهولة"
+              imageSrc="/images/international/ebay.webp"
+              tone="cool"
+              delay={0.35}
+              reduceMotion={Boolean(reduceMotion)}
+              onOrder={() => onOrder("ebay")}
             />
           </div>
           <IntlProductsSection />

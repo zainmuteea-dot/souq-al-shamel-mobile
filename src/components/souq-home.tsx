@@ -1,3 +1,4 @@
+import { HomeTicker } from "@/components/home-ticker";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
@@ -90,9 +91,10 @@ export default function SouqHome({
             <NotificationBell />
           </div>
         </header>
+        <HomeTicker />
         <main
           className="
-            px-4 pt-[39px]
+            px-4 pt-[18px]
             pb-[calc(4.25rem+env(safe-area-inset-bottom,0px))]
           "
         >

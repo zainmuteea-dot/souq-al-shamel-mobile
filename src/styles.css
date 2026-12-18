@@ -194,3 +194,9 @@
 .icon-tile-orange { background-image: linear-gradient(160deg, #FFA048, #F2700F); box-shadow: 0 4px 12px -4px rgb(242 112 15 / .55); }
 .icon-tile-blue { background-image: linear-gradient(160deg, #3B7BE0, #163F96); box-shadow: 0 4px 12px -4px rgb(22 63 150 / .5); }
 .icon-tile svg { color:#fff; stroke-width: 2.2; }
+
+/* شريط الإعلانات المتحرك في الرئيسية */
+@keyframes ticker-scroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.ticker-track { animation: ticker-scroll 30s linear infinite; }
+.ticker-mask:hover .ticker-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation-duration: 90s !important; } }

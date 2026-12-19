@@ -11,6 +11,12 @@ export const Route = createFileRoute("/stores")({
       { property: "og:title", content: "المتجر — السوق الشامل" },
       { property: "og:description", content: "اختر وجهتك وابدأ التسوق." },
     ],
+    links: [
+      { rel: "preload", as: "image", href: "/images/stores-global.webp", fetchPriority: "high" },
+      { rel: "preload", as: "image", href: "/images/stores-local.webp", fetchPriority: "high" },
+      { rel: "preload", as: "image", href: "/images/stores-header.webp" },
+      { rel: "preload", as: "image", href: "/images/stores-offers.webp" },
+    ],
   }),
   component: StoresHub,
 });
@@ -28,7 +34,7 @@ function StoresHub() {
             <h1 className="text-[28px] font-black leading-tight">كل تجارتك في مكان واحد</h1>
             <p className="mt-2 text-base text-blue-100/80">اختر وجهتك وابدأ التسوّق</p>
           </div>
-          <img src="/images/stores-header.png" alt="" aria-hidden="true" className="h-20 w-auto shrink-0 object-contain" />
+          <img src="/images/stores-header.webp" width={264} height={195} loading="eager" decoding="async" alt="" aria-hidden="true" className="h-20 w-auto shrink-0 object-contain" />
         </header>
 
         <div className="grid grid-cols-2 gap-3">
@@ -37,14 +43,14 @@ function StoresHub() {
             subtitle="شي إن وغيرها"
             tone="warm"
             to="/international"
-            image="/images/stores-global.png"
+            image="/images/stores-global.webp"
           />
           <HubCard
             title="التجارة المحلية"
             subtitle="متاجر محلية"
             tone="cool"
             to="/local"
-            image="/images/stores-local.png"
+            image="/images/stores-local.webp"
           />
         </div>
 
@@ -60,7 +66,7 @@ function StoresHub() {
             <p className="text-xl font-black">اكتشف عروض المتاجر</p>
             <span className="mt-4 inline-block whitespace-nowrap rounded-full bg-[#F6DCC4] px-5 py-2.5 text-base font-black text-[#5A3418]">استكشف العروض</span>
           </div>
-          <img src="/images/stores-offers.png" alt="" aria-hidden="true" className="relative h-28 w-auto shrink-0 object-contain" />
+          <img src="/images/stores-offers.webp" width={435} height={336} loading="eager" decoding="async" alt="" aria-hidden="true" className="relative h-28 w-auto shrink-0 object-contain" />
         </a>
       </div>
     </div>
@@ -90,7 +96,7 @@ function HubCard({
     >
       <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-10 size-32 rounded-full bg-white/50" />
       <div className="relative flex flex-1 items-center justify-center">
-        <img src={image} alt="" aria-hidden="true" className="h-36 w-full object-contain" />
+        <img src={image} width={420} height={360} loading="eager" fetchPriority="high" decoding="async" alt="" aria-hidden="true" className="h-36 w-full object-contain" />
       </div>
       <h3 className="relative mt-2 text-[26px] font-black leading-tight">{title}</h3>
       <p className="relative mt-2 text-base text-[#3D4B63]">{subtitle}</p>

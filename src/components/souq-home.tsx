@@ -153,7 +153,7 @@ export default function SouqHome({
             <StoreCard
               name="Amazon"
               description="تسوق من أمازون العالمي"
-              imageSrc="/images/international/amazon.webp"
+              imageSrc="/images/home-amazon.webp"
               tone="warm"
               delay={0.14}
               reduceMotion={Boolean(reduceMotion)}
@@ -162,7 +162,7 @@ export default function SouqHome({
             <StoreCard
               name="Noon"
               description="منتجات نون بأسعار مميزة"
-              imageSrc="/images/international/noon.webp"
+              imageSrc="/images/home-noon.webp"
               tone="cool"
               delay={0.21}
               reduceMotion={Boolean(reduceMotion)}
@@ -171,7 +171,7 @@ export default function SouqHome({
             <StoreCard
               name="TEMU"
               description="عروض TEMU توصلك لين بابك"
-              imageSrc="/images/international/temu.webp"
+              imageSrc="/images/home-temu.webp"
               tone="warm"
               delay={0.28}
               reduceMotion={Boolean(reduceMotion)}
@@ -180,7 +180,7 @@ export default function SouqHome({
             <StoreCard
               name="eBay"
               description="اطلب من eBay بسهولة"
-              imageSrc="/images/international/ebay.webp"
+              imageSrc="/images/home-ebay.webp"
               tone="cool"
               delay={0.35}
               reduceMotion={Boolean(reduceMotion)}

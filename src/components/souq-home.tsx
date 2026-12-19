@@ -289,15 +289,17 @@ function StoreCard({
         ease: [0.22, 1, 0.36, 1],
       }}
       className={`
-        relative overflow-hidden rounded-[28px] border border-white/35 px-5 pt-[17px] pb-5
-        text-[#143957]
+        glass-card relative isolate overflow-hidden rounded-[28px] border border-white/60 px-5 pt-[17px] pb-5
+        text-[#143957] backdrop-blur-xl backdrop-saturate-150
         ${
           tone === "warm"
-            ? "bg-[radial-gradient(circle_at_12%_84%,#fbead6_0_74px,transparent_75px),radial-gradient(circle_at_88%_24%,#f9ead7_0_67px,transparent_68px),linear-gradient(115deg,#fcf5ec,#fdf3e8)]"
-            : "bg-[radial-gradient(circle_at_12%_82%,#cae5f8_0_72px,transparent_73px),radial-gradient(circle_at_88%_22%,#cce6fa_0_67px,transparent_68px),linear-gradient(115deg,#dff2fc,#e3f3ff)]"
+            ? "bg-[radial-gradient(circle_at_12%_84%,rgba(251,226,198,0.75)_0_74px,transparent_75px),radial-gradient(circle_at_88%_24%,rgba(249,226,200,0.7)_0_67px,transparent_68px),linear-gradient(115deg,rgba(255,250,244,0.86),rgba(253,240,226,0.78))]"
+            : "bg-[radial-gradient(circle_at_12%_82%,rgba(190,223,248,0.75)_0_72px,transparent_73px),radial-gradient(circle_at_88%_22%,rgba(196,226,250,0.7)_0_67px,transparent_68px),linear-gradient(115deg,rgba(236,248,255,0.86),rgba(220,239,255,0.78))]"
         }
       `}
+      style={{ ["--glass-delay" as string]: `${delay * 10}s` }}
     >
+      <span aria-hidden="true" className="glass-shine pointer-events-none absolute inset-0 -z-0" />
       <span aria-hidden="true" className="absolute top-[18px] left-[18px] h-1.5 w-[55px] rounded-full bg-gradient-to-r from-[#ff830c] to-[#2459a4]" />
       <div className="flex min-h-[63px] items-center gap-0.5">
         <div className="-ms-3 flex h-[63px] w-[84px] shrink-0 items-center justify-center">
@@ -342,7 +344,7 @@ function StoreCard({
         onClick={onOrder}
         whileTap={reduceMotion ? {} : { scale: 0.98 }}
         className="
-          mt-2 flex min-h-[49px] w-full
+          relative mt-2 flex min-h-[49px] w-full
           items-center justify-center gap-2
           rounded-[17px] bg-[#ff8208]
           px-5 py-2 text-[17px] font-bold text-[#102f53]

@@ -200,3 +200,29 @@
 .ticker-track { animation: ticker-scroll 30s linear infinite; }
 .ticker-mask:hover .ticker-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .ticker-track { animation-duration: 90s !important; } }
+
+/* بطاقات المتاجر الزجاجية */
+.glass-card {
+  box-shadow: 0 14px 34px -14px rgba(4, 22, 52, 0.55), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(255,255,255,0.25);
+  animation: glass-float 6s ease-in-out infinite;
+  animation-delay: var(--glass-delay, 0s);
+  transition: box-shadow .25s ease;
+}
+.glass-card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: linear-gradient(160deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.12) 38%, transparent 60%);
+}
+.glass-card > *:not(.glass-shine) { position: relative; z-index: 1; }
+.glass-card > span.absolute:not(.glass-shine) { position: absolute; }
+.glass-shine { overflow: hidden; border-radius: inherit; }
+.glass-shine::after {
+  content: ""; position: absolute; top: -40%; bottom: -40%; width: 38%; left: -60%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.15) 35%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0.15) 65%, transparent 100%);
+  transform: skewX(-18deg);
+  animation: glass-sweep 4.8s ease-in-out infinite;
+  animation-delay: var(--glass-delay, 0s);
+}
+.glass-card:active { box-shadow: 0 8px 20px -10px rgba(4,22,52,0.5), inset 0 1px 0 rgba(255,255,255,0.9); }
+@keyframes glass-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes glass-sweep { 0% { left: -60%; } 45%,100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .glass-card, .glass-shine::after { animation: none; } }

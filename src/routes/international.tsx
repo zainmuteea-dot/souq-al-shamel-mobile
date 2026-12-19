@@ -74,13 +74,16 @@ function InternationalStores() {
                 className="group flex min-w-0 flex-col rounded-[21px] border border-[#d5e2ff] bg-[#f7f9ff] p-2.5 text-[#112753] shadow-[0_8px_20px_#030b2529] transition-colors hover:border-[#ff9a32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffc074] sm:p-4"
               >
                 <div
-                  className="mb-2.5 grid h-[68px] place-items-center rounded-[14px] sm:h-[82px]"
-                  style={{ backgroundColor: surface }}
+                  className="mb-2.5 grid h-[68px] place-items-center rounded-[14px] bg-gradient-to-b from-[#eef4ff] to-[#e2ecff] sm:h-[82px]"
+                  data-surface={surface}
                 >
                   <img
-                    src={`/images/international/${id}.webp`}
+                    src={id === "shein" || id === "aliexpress" ? `/images/icon-${id}.webp` : `/images/home-${id}.webp`}
                     alt=""
-                    className="h-12 w-[min(80%,7rem)] object-contain sm:h-14"
+                    className="h-[64px] w-auto object-contain sm:h-[78px]"
+                    width={252}
+                    height={189}
+                    loading="eager"
                     decoding="async"
                   />
                 </div>

@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, ShoppingCart, Package, Store, User } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { useSignedImage } from "@/lib/images";
@@ -13,7 +13,24 @@ const tabs = [
   { to: "/account", label: "حسابي", icon: User },
 ] as const;
 
+const WARM_IMAGES = [
+  "/images/stores-global.webp",
+  "/images/stores-local.webp",
+  "/images/stores-header.webp",
+  "/images/stores-offers.webp",
+];
+let imagesWarmed = false;
+
 export function BottomNav() {
+  // تحميل صور صفحة المتجر مسبقًا حتى تظهر فورًا عند فتحها
+  useEffect(() => {
+    if (imagesWarmed || typeof window === "undefined") return;
+    imagesWarmed = true;
+    const warm = () => WARM_IMAGES.forEach((src) => { const img = new Image(); img.decoding = "async"; img.src = src; });
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(warm); else setTimeout(warm, 800);
+  }, []);
+
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { items } = useCart();
   const count = items.reduce((n, i) => n + i.quantity, 0);

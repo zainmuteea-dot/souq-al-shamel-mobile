@@ -27,12 +27,15 @@ function StoresHub() {
       <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-[55%] size-80 rounded-full border-[14px] border-[#FF8940]/20" />
 
       <div className="relative mx-auto max-w-md px-4 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
-        <header className="mb-8 flex items-start gap-2">
+        <header className="mb-7 flex items-center gap-3 rounded-[24px] border border-white/15 bg-white/10 p-4 shadow-[0_8px_22px_rgba(5,20,60,0.25)] backdrop-blur-sm">
           <div className="min-w-0 flex-1">
-            <h1 className="text-[28px] font-black leading-tight">كل تجارتك في مكان واحد</h1>
-            <p className="mt-2 text-base text-blue-100/80">اختر وجهتك وابدأ التسوّق</p>
+            <h1 className="text-balance text-[clamp(1.35rem,6vw,1.75rem)] font-black leading-[1.35] text-white">
+              كل تجارتك
+              <span className="block text-[#FFB27A]">في مكان واحد</span>
+            </h1>
+            <p className="mt-2 text-[15px] font-semibold leading-relaxed text-white/90">اختر وجهتك وابدأ التسوّق</p>
           </div>
-          <img src="/images/stores-header.webp" width={264} height={195} loading="eager" decoding="async" alt="" aria-hidden="true" className="h-20 w-auto shrink-0 object-contain" />
+          <img src="/images/stores-header.webp" width={264} height={195} loading="eager" decoding="async" alt="" aria-hidden="true" className="h-[72px] w-auto shrink-0 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]" />
         </header>
 
         <div className="grid grid-cols-2 gap-3">

@@ -25,6 +25,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as StoresRouteImport } from './routes/stores'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as OfferCardIdRouteImport } from './routes/offer/$cardId'
 import { Route as StoreStoreIdRouteImport } from './routes/store/$storeId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +108,11 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OfferCardIdRoute = OfferCardIdRouteImport.update({
+  id: '/offer/$cardId',
+  path: '/offer/$cardId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoreStoreIdRoute = StoreStoreIdRouteImport.update({
   id: '/store/$storeId',
   path: '/store/$storeId',
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/stores': typeof StoresRoute
   '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
+  '/offer/$cardId': typeof OfferCardIdRoute
   '/store/$storeId': typeof StoreStoreIdRoute
 }
 export interface FileRoutesByTo {
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/stores': typeof StoresRoute
   '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
+  '/offer/$cardId': typeof OfferCardIdRoute
   '/store/$storeId': typeof StoreStoreIdRoute
 }
 export interface FileRoutesById {
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/stores': typeof StoresRoute
   '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
+  '/offer/$cardId': typeof OfferCardIdRoute
   '/store/$storeId': typeof StoreStoreIdRoute
 }
 export interface FileRouteTypes {
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/stores'
     | '/track'
     | '/wallet'
+    | '/offer/$cardId'
     | '/store/$storeId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/stores'
     | '/track'
     | '/wallet'
+    | '/offer/$cardId'
     | '/store/$storeId'
   id:
     | '__root__'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/stores'
     | '/track'
     | '/wallet'
+    | '/offer/$cardId'
     | '/store/$storeId'
   fileRoutesById: FileRoutesById
 }
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   StoresRoute: typeof StoresRoute
   TrackRoute: typeof TrackRoute
   WalletRoute: typeof WalletRoute
+  OfferCardIdRoute: typeof OfferCardIdRoute
   StoreStoreIdRoute: typeof StoreStoreIdRoute
 }
 
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/offer/$cardId': {
+      id: '/offer/$cardId'
+      path: '/offer/$cardId'
+      fullPath: '/offer/$cardId'
+      preLoaderRoute: typeof OfferCardIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/store/$storeId': {
       id: '/store/$storeId'
       path: '/store/$storeId'
@@ -392,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoresRoute: StoresRoute,
   TrackRoute: TrackRoute,
   WalletRoute: WalletRoute,
+  OfferCardIdRoute: OfferCardIdRoute,
   StoreStoreIdRoute: StoreStoreIdRoute,
 }
 export const routeTree = rootRouteImport

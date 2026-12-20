@@ -33,9 +33,9 @@ function StoresHub() {
               كل تجارتك
               <span className="block text-[#FFB27A]">في مكان واحد</span>
             </h1>
-            <p className="mt-2 text-[15px] font-semibold leading-relaxed text-white/90">اختر وجهتك وابدأ التسوّق</p>
+            <p className="mt-2 whitespace-nowrap text-[clamp(12px,3.6vw,15px)] font-semibold leading-relaxed text-white/90">اختر وجهتك وابدأ التسوّق</p>
           </div>
-          <img src="/images/stores-header.webp" width={264} height={195} loading="eager" decoding="async" alt="" aria-hidden="true" className="h-[72px] w-auto shrink-0 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]" />
+          <img src="/images/stores-header.webp" width={264} height={195} loading="eager" decoding="async" alt="" aria-hidden="true" className="h-[clamp(56px,17vw,76px)] w-auto shrink-0 object-contain [mask-image:radial-gradient(closest-side,#000_72%,transparent)] [-webkit-mask-image:radial-gradient(closest-side,#000_72%,transparent)]" />
         </header>
 
         <div className="grid grid-cols-2 gap-3">

@@ -63,7 +63,9 @@ function LocalStores() {
           <section>
             <h2 className="mb-3 font-display text-lg font-black">{term ? "نتائج البحث" : "أحدث المنتجات"}</h2>
             {products.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">لا توجد منتجات متاحة حاليًا.</p>
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                {term ? "لا توجد منتجات تطابق بحثك." : "لا توجد منتجات متاحة حاليًا."}
+              </p>
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 {products.map((p) => (

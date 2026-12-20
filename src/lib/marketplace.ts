@@ -44,25 +44,33 @@ const PRODUCT_COLS = "id,store_id,title,description,category,price,old_price,dis
 
 export async function fetchMarketplace() {
   const sb = supabase();
-  const { data: products, error } = await sb
+  const { data: stores, error: storeError } = await sb
+    .from("merchant_stores")
+    .select("id,name,contact_phone,city,store_image_path")
+    .eq("status", "active")
+    .order("name");
+  if (storeError) throw storeError;
+
+  const storeList = (stores ?? []) as Store[];
+  const ids = storeList.map((store) => store.id);
+  if (!ids.length) return { stores: storeList, products: [] as Product[] };
+
+  const { data: products, error: productError } = await sb
     .from("merchant_products")
     .select(PRODUCT_COLS)
+    .in("store_id", ids)
     .eq("status", "approved")
     .gt("stock", 0)
     .order("created_at", { ascending: false });
-  if (error) throw error;
-  const list = (products ?? []) as Product[];
-  const ids = [...new Set(list.map((p) => p.store_id))];
-  if (!ids.length) return { stores: [] as Store[], products: [] as Product[] };
-  const { data: stores, error: e2 } = await sb
-    .from("merchant_stores")
-    .select("id,name,contact_phone,city,store_image_path")
-    .in("id", ids)
-    .eq("status", "active");
-  if (e2) throw e2;
-  const storeList = (stores ?? []) as Store[];
-  const active = new Set(storeList.map((s) => s.id));
-  return { stores: storeList, products: list.filter((p) => active.has(p.store_id)).map((p) => ({ ...p, price: Number(p.price) })) };
+  if (productError) throw productError;
+
+  return {
+    stores: storeList,
+    products: ((products ?? []) as Product[]).map((product) => ({
+      ...product,
+      price: Number(product.price),
+    })),
+  };
 }
 
 export async function fetchMyStore(): Promise<(Store & { status?: string }) | null> {

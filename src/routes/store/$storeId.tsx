@@ -53,17 +53,21 @@ function StorePage() {
             <Phone className="size-4 text-primary" aria-hidden /> <span dir="ltr">{store.contact_phone}</span>
           </a>
         )}
-        <div className="grid grid-cols-2 gap-3">
-          {products.map((p) => (
-            <button key={p.id} type="button" onClick={() => void navigate({ search: { product: p.id }, replace: true })} className="overflow-hidden rounded-2xl border bg-card text-start">
-              <ProductImage path={p.image_path} alt={p.title} className="aspect-square" />
-              <div className="p-2.5">
-                <p className="line-clamp-2 min-h-10 text-sm font-bold">{p.title}</p>
-                <p className="mt-1 font-black text-primary">{money(p.price, p.currency)}</p>
-              </div>
-            </button>
-          ))}
-        </div>
+        {store && !isLoading && products.length === 0 ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">لا توجد منتجات بعد.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {products.map((p) => (
+              <button key={p.id} type="button" onClick={() => void navigate({ search: { product: p.id }, replace: true })} className="overflow-hidden rounded-2xl border bg-card text-start">
+                <ProductImage path={p.image_path} alt={p.title} className="aspect-square" />
+                <div className="p-2.5">
+                  <p className="line-clamp-2 min-h-10 text-sm font-bold">{p.title}</p>
+                  <p className="mt-1 font-black text-primary">{money(p.price, p.currency)}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </Screen>
       <Drawer open={!!open && !!store} onOpenChange={(o) => !o && void navigate({ search: {}, replace: true })}>
         <DrawerContent className="mx-auto max-w-md">

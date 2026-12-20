@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Search, MapPin, ShoppingCart, ShoppingBag, ArrowLeft } from "lucide-react";
+import { Search, MapPin, ShoppingCart, ShoppingBag, ArrowLeft, User } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, ProductImage, Screen } from "@/components/app-shell";
 import { fetchMarketplace, type Product } from "@/lib/marketplace";
@@ -45,13 +45,37 @@ function LocalStores() {
     if (putInCart(p)) toast.success("أُضيف إلى السلة");
   };
 
+  const goBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
+    else navigate({ to: "/stores" });
+  };
+
   const buyNow = (p: Product) => {
     if (putInCart(p)) navigate({ to: "/cart" });
   };
 
   return (
     <>
-      <PageHeader title="التجارة المحلية" subtitle="تسوق من المتاجر المحلية" />
+      <PageHeader
+        title="التجارة المحلية"
+        subtitle="تسوق من المتاجر المحلية"
+        action={
+          <div className="flex shrink-0 items-center gap-2">
+            <Link to="/account" aria-label="حسابي" className="rounded-full bg-white/15 p-2">
+              <User className="size-5" />
+            </Link>
+            <button
+              type="button"
+              onClick={goBack}
+              aria-label="رجوع"
+              className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-2 text-sm font-bold"
+            >
+              رجوع
+              <ArrowLeft className="size-5" aria-hidden />
+            </button>
+          </div>
+        }
+      />
       <Screen>
         <label className="mb-5 flex items-center gap-2 rounded-xl border bg-card px-3 py-2.5">
           <Search className="size-4 text-muted-foreground" aria-hidden />

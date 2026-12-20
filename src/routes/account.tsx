@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Eye, EyeOff, LockKeyhole, Phone, Star } from "lucide-react";
+import { Bell, ChevronDown, Eye, EyeOff, LockKeyhole, Phone, Star } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { signIn, useAuth } from "@/lib/auth";
@@ -39,6 +39,7 @@ function AccountPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -72,7 +73,23 @@ function AccountPage() {
             <p className="py-20 text-center text-sm text-muted-foreground">جارٍ التحميل…</p>
           ) : user ? (
             <div className="relative text-center">
-              <h1 className="font-display text-3xl font-black">أهلًا بك!</h1>
+              <div className="mb-6 flex items-center justify-between gap-4">
+                <h1 className="font-display text-3xl font-black">أهلًا بك!</h1>
+                <button
+                  type="button"
+                  aria-label="الإشعارات"
+                  aria-expanded={showNotifications}
+                  onClick={() => setShowNotifications((visible) => !visible)}
+                  className="flex size-12 shrink-0 items-center justify-center rounded-full border border-brand-orange/30 bg-brand-cream text-brand-orange shadow-md transition-colors hover:bg-brand-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2"
+                >
+                  <Bell className="size-5" aria-hidden />
+                </button>
+              </div>
+              {showNotifications && (
+                <p role="status" className="mb-4 rounded-xl bg-brand-orange/10 px-4 py-3 text-sm font-medium text-brand-ink">
+                  لا توجد إشعارات جديدة.
+                </p>
+              )}
               <p className="mt-3 text-sm text-muted-foreground">أنت مسجّل الدخول برقم الجوال</p>
               <p className="mt-2 text-lg font-bold" dir="ltr">{user.phone || user.email}</p>
               <button

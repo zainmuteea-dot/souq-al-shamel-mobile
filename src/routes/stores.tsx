@@ -1,8 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
-const OFFERS_URL = "https://alsouq-alshamel.vercel.app/deals";
-
 export const Route = createFileRoute("/stores")({
   head: () => ({
     meta: [
@@ -55,10 +53,8 @@ function StoresHub() {
         </div>
 
         <h2 className="mb-3 mt-8 text-[24px] font-black">العروض والتخفيضات</h2>
-        <a
-          href={OFFERS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          to="/offers"
           className="relative flex min-h-[130px] items-center gap-3 overflow-hidden rounded-[26px] border border-white/15 bg-gradient-to-l from-[#1E4A9C] to-[#2B5DBA] p-4 shadow-[0_10px_24px_rgba(5,20,60,0.3)]"
         >
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full border-[10px] border-[#FF8940]/60" />
@@ -67,7 +63,7 @@ function StoresHub() {
             <span className="mt-4 inline-block whitespace-nowrap rounded-full bg-[#F6DCC4] px-5 py-2.5 text-base font-black text-[#5A3418]">استكشف العروض</span>
           </div>
           <img src="/images/stores-offers.webp" width={435} height={336} loading="eager" decoding="async" alt="" aria-hidden="true" className="relative h-28 w-auto shrink-0 object-contain" />
-        </a>
+        </Link>
       </div>
     </div>
   );

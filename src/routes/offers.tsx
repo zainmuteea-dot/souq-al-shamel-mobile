@@ -1,153 +1,103 @@
-import { supabase } from "@/lib/supabase";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Tag, User } from "lucide-react";
+import { PageHeader, Screen } from "@/components/app-shell";
+import { cardColors, fetchOfferCards, readableOn, type OfferCard } from "@/lib/offer-cards";
 
-/** بطاقات «عروض مختارة» نفسها التي يعرضها الموقع، من جدول storefront_offer_cards. */
-export type OfferCard = {
-  id: string;
-  title: string;
-  icon: string | null;
-  badge: string | null;
-  description: string | null;
-  button_label: string | null;
-  target_path: string;
-  theme: "exclusive" | "deals";
-  image_url: string | null;
-  bg_color: string | null;
-  bg_color_2: string | null;
-  text_color: string | null;
-  accent_color: string | null;
-};
+export const Route = createFileRoute("/offers")({
+  head: () => ({
+    meta: [
+      { title: "عروض مختارة — السوق الشامل" },
+      { name: "description", content: "اكتشف العروض الحالية من متاجر السوق الشامل." },
+      { property: "og:title", content: "عروض مختارة — السوق الشامل" },
+      { property: "og:description", content: "اكتشف العروض الحالية من متاجر السوق الشامل." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Offers,
+});
 
-export type OfferProduct = {
-  id: string;
-  name: string;
-  image_url: string | null;
-  price: number;
-  discount_percent: number;
-  brand: string | null;
-  description: string | null;
-};
+function Offers() {
+  const navigate = useNavigate();
+  const { data, isLoading, error } = useQuery({ queryKey: ["offer-cards"], queryFn: fetchOfferCards, staleTime: 60_000 });
 
-const THEME_COLORS = {
-  exclusive: { bg_color: "#17130F", bg_color_2: "#050505", text_color: "#D4AF37", accent_color: "#D4AF37" },
-  deals: { bg_color: "#EA580C", bg_color_2: "#F5A6BF", text_color: "#7A2140", accent_color: "#FFFFFF" },
-} as const;
-
-const HEX = /^#[0-9a-f]{3,8}$/i;
-const pick = (value: string | null | undefined, fallback: string) => (value && HEX.test(value) ? value : fallback);
-
-export function cardColors(card: Pick<OfferCard, "theme" | "bg_color" | "bg_color_2" | "text_color" | "accent_color">) {
-  const base = THEME_COLORS[card.theme === "exclusive" ? "exclusive" : "deals"];
-  return {
-    bg: pick(card.bg_color, base.bg_color),
-    bg2: pick(card.bg_color_2, base.bg_color_2),
-    text: pick(card.text_color, base.text_color),
-    accent: pick(card.accent_color, base.accent_color),
-  };
-}
-
-/** لون نص مقروء فوق لون الشارة. */
-export function readableOn(hex: string) {
-  const h = hex.replace("#", "");
-  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6);
-  const n = Number.parseInt(full, 16);
-  if (Number.isNaN(n)) return "#111827";
-  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#1B1408" : "#FFFFFF";
-}
-
-const CARD_COLUMNS = "id,title,icon,badge,description,button_label,target_path,theme,image_url,bg_color,bg_color_2,text_color,accent_color";
-const CARD_BASE = "id,title,icon,badge,description,button_label,target_path,theme";
-
-function isMissingColumn(error: { code?: string; message?: string } | null) {
-  return Boolean(error && (error.code === "42703" || error.code === "PGRST204" || /column/i.test(error.message ?? "")));
-}
-
-function normalizeCard(row: Partial<OfferCard>): OfferCard {
-  return {
-    id: String(row.id),
-    title: row.title ?? "",
-    icon: row.icon ?? null,
-    badge: row.badge ?? null,
-    description: row.description ?? null,
-    button_label: row.button_label ?? null,
-    target_path: row.target_path ?? "",
-    theme: row.theme === "exclusive" ? "exclusive" : "deals",
-    image_url: row.image_url ?? null,
-    bg_color: row.bg_color ?? null,
-    bg_color_2: row.bg_color_2 ?? null,
-    text_color: row.text_color ?? null,
-    accent_color: row.accent_color ?? null,
-  };
-}
-
-export async function fetchOfferCards(): Promise<OfferCard[]> {
-  const db = supabase();
-  const query = (columns: string) =>
-    db.from("storefront_offer_cards").select(columns).eq("is_active", true)
-      .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
-  let { data, error } = await query(CARD_COLUMNS);
-  if (isMissingColumn(error)) ({ data, error } = await query(CARD_BASE));
-  if (error) throw error;
-  return ((data ?? []) as Partial<OfferCard>[]).map(normalizeCard);
-}
-
-export async function fetchOfferCard(cardId: string): Promise<OfferCard | null> {
-  const db = supabase();
-  const query = (columns: string) =>
-    db.from("storefront_offer_cards").select(columns).eq("id", cardId).eq("is_active", true).maybeSingle();
-  let { data, error } = await query(CARD_COLUMNS);
-  if (isMissingColumn(error)) ({ data, error } = await query(CARD_BASE));
-  if (error) throw error;
-  return data ? normalizeCard(data as Partial<OfferCard>) : null;
-}
-
-const PRODUCT_COLUMNS = "id,name,image_url,price,discount_percent,brand,description";
-const PRODUCT_BASE = "id,name,image_url,price,discount_percent";
-
-function normalizeProducts(rows: unknown[] | null): OfferProduct[] {
-  return ((rows ?? []) as Partial<OfferProduct>[]).map((p) => ({
-    id: String(p.id),
-    name: p.name ?? "",
-    image_url: p.image_url ?? null,
-    price: Math.max(0, Number(p.price) || 0),
-    discount_percent: Math.max(0, Math.min(100, Number(p.discount_percent) || 0)),
-    brand: p.brand ?? null,
-    description: p.description ?? null,
-  }));
-}
-
-/**
- * نفس منطق الموقع:
- * - صفحات /offers/<slug> تعرض المنتجات المربوطة بها في offer_page_products.
- * - /exclusive و /deals تعرض منتجات offer_type المطابقة، عدا المربوطة بصفحة مستقلة.
- */
-export async function fetchOfferProducts(card: OfferCard): Promise<OfferProduct[]> {
-  const db = supabase();
-  const byColumns = async (build: (columns: string) => PromiseLike<{ data: unknown[] | null; error: { code?: string; message?: string } | null }>) => {
-    let res = await build(PRODUCT_COLUMNS);
-    if (isMissingColumn(res.error)) res = await build(PRODUCT_BASE);
-    if (res.error) throw res.error;
-    return normalizeProducts(res.data);
+  const goBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
+    else navigate({ to: "/stores" });
   };
 
-  if (card.target_path.startsWith("/offers/")) {
-    const { data: links, error } = await db.from("offer_page_products").select("product_id").eq("page_id", card.id);
-    if (error) throw error;
-    const ids = (links ?? []).map((row: { product_id: string | number }) => String(row.product_id));
-    if (!ids.length) return [];
-    return byColumns((columns) => db.from("products").select(columns).in("id", ids).order("name"));
-  }
+  return (
+    <>
+      <PageHeader
+        title="عروض مختارة"
+        subtitle="من متاجر السوق الشامل"
+        action={
+          <div className="flex shrink-0 items-center gap-2">
+            <Link to="/account" aria-label="حسابي" className="rounded-full bg-white/15 p-2">
+              <User className="size-5" />
+            </Link>
+            <button type="button" onClick={goBack} aria-label="رجوع" className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-2 text-sm font-bold">
+              رجوع
+              <ArrowLeft className="size-5" aria-hidden />
+            </button>
+          </div>
+        }
+      />
+      <Screen>
+        <div className="mb-4 flex items-center justify-between">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#D6E4F7] bg-white px-3 py-1.5 text-[11px] font-black text-[#0F3A66]">
+            <span className="size-2 rounded-full bg-[#FF8940]" aria-hidden />
+            السوق الشامل · AL SHAMEL
+          </span>
+          {data && <span className="text-sm font-bold text-[#5B6B85]">{data.length} عروض</span>}
+        </div>
 
-  const filters = card.target_path === "/exclusive" ? ["exclusive", "both"] : ["deals", "both"];
-  const products = await byColumns((columns) => db.from("products").select(columns).in("offer_type", filters).order("name"));
-  if (!products.length) return products;
-  const { data: pageLinks, error: linksError } = await db
-    .from("offer_page_products").select("product_id").in("product_id", products.map((p) => p.id));
-  if (linksError) return products;
-  const assigned = new Set((pageLinks ?? []).map((row: { product_id: string | number }) => String(row.product_id)));
-  return products.filter((p) => !assigned.has(p.id));
+        {isLoading && <p className="py-10 text-center text-sm text-muted-foreground">جارٍ تحميل العروض…</p>}
+        {error && <p className="py-10 text-center text-sm text-destructive">تعذر تحميل العروض. تحقق من اتصالك.</p>}
+        {data && data.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">لا توجد عروض حاليًا. تابعنا قريبًا.</p>}
+
+        <div className="flex flex-col gap-4">
+          {data?.map((card) => <OfferBanner key={card.id} card={card} />)}
+        </div>
+      </Screen>
+    </>
+  );
 }
 
-export function finalPrice(p: OfferProduct) {
-  return p.price * (1 - p.discount_percent / 100);
+function OfferBanner({ card }: { card: OfferCard }) {
+  const c = cardColors(card);
+  const exclusive = card.theme === "exclusive";
+  return (
+    <Link
+      to="/offer/$cardId"
+      params={{ cardId: card.id }}
+      className="relative flex min-h-[190px] overflow-hidden rounded-[26px] border shadow-[0_12px_28px_rgba(5,20,60,0.18)] active:scale-[0.99]"
+      style={{ background: `linear-gradient(135deg, ${c.bg}, ${c.bg2})`, color: c.text, borderColor: exclusive ? "rgba(212,175,55,.45)" : "rgba(255,255,255,.6)" }}
+    >
+      {exclusive && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: "repeating-linear-gradient(115deg, rgba(212,175,55,.10) 0 2px, transparent 2px 22px)" }} />
+      )}
+      {card.image_url && (
+        <img src={card.image_url} alt="" loading="lazy" decoding="async" className="absolute inset-y-0 left-0 h-full w-[46%] object-cover" style={{ maskImage: "linear-gradient(to left, transparent, #000 45%)", WebkitMaskImage: "linear-gradient(to left, transparent, #000 45%)" }} />
+      )}
+      {!card.image_url && card.icon && (
+        <span aria-hidden className="absolute left-4 top-4 text-4xl">{card.icon.slice(0, 2)}</span>
+      )}
+      <div className="relative ms-0 flex w-[62%] flex-col items-start justify-center gap-2.5 p-5">
+        {card.badge && (
+          <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black" style={{ background: c.accent, color: readableOn(c.accent) }}>
+            <Tag className="size-3.5" aria-hidden />
+            {card.badge}
+          </span>
+        )}
+        <h2 className="text-[22px] font-black leading-snug">{card.title}</h2>
+        {card.description && <p className="text-[13px] font-semibold leading-relaxed opacity-90">{card.description}</p>}
+        <span className="mt-1 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-black shadow-md" style={{ background: c.accent, color: readableOn(c.accent) }}>
+          {card.button_label || "تصفح العروض"}
+          <ArrowLeft className="size-4" aria-hidden />
+        </span>
+      </div>
+    </Link>
+  );
 }

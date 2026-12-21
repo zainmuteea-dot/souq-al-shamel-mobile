@@ -18,13 +18,19 @@ export function BottomNav() {
   const { items } = useCart();
   const count = items.reduce((n, i) => n + i.quantity, 0);
   // الرئيسية تعرض شريطها السفلي الخاص
-  if (path === "/account" || path === "/") return null;
+  if (path === "/") return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t-4 border-brand-orange bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(0,0,0,0.15)]">
       <ul className="mx-auto grid max-w-md grid-cols-4">
         {tabs.map(({ to, label, icon: Icon }) => {
           const active =
-            to === "/" ? path === "/" : to === "/stores" ? path.startsWith("/stores") || path.startsWith("/store/") || path.startsWith("/local") : path.startsWith(to);
+            to === "/"
+              ? path === "/"
+              : to === "/stores"
+                ? path.startsWith("/stores") ||
+                  path.startsWith("/store/") ||
+                  path.startsWith("/local")
+                : path.startsWith(to);
           return (
             <li key={to}>
               <Link
@@ -34,7 +40,13 @@ export function BottomNav() {
                   active ? "text-brand-orange" : "text-brand-ink",
                 )}
               >
-                <Icon className="size-6" aria-hidden />
+                <Icon
+                  className={cn(
+                    "size-6",
+                    path === "/account" && "account-icon-glow account-icon-glow-blue",
+                  )}
+                  aria-hidden
+                />
                 {label}
                 {to === "/cart" && count > 0 && (
                   <span className="absolute top-1 left-1/2 ml-2 min-w-5 rounded-full bg-brand-orange px-1 text-center text-[10px] text-white">
@@ -50,7 +62,15 @@ export function BottomNav() {
   );
 }
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string | undefined; action?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  action,
+}: {
+  title: string;
+  subtitle?: string | undefined;
+  action?: ReactNode;
+}) {
   return (
     <header className="sticky top-0 z-30 bg-primary px-4 pt-[calc(env(safe-area-inset-top)+0.9rem)] pb-4 text-primary-foreground">
       <div className="mx-auto grid max-w-md grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
@@ -59,7 +79,11 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
           {subtitle && <p className="truncate text-xs opacity-80">{subtitle}</p>}
         </div>
         {action ?? (
-          <Link to="/account" aria-label="حسابي" className="shrink-0 rounded-full bg-primary-foreground/15 p-2">
+          <Link
+            to="/account"
+            aria-label="حسابي"
+            className="shrink-0 rounded-full bg-primary-foreground/15 p-2"
+          >
             <User className="size-5" />
           </Link>
         )}
@@ -68,7 +92,17 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-export function ProductImage({ path, alt, className, width = 400 }: { path: string | null; alt: string; className?: string; width?: 400 | 800 }) {
+export function ProductImage({
+  path,
+  alt,
+  className,
+  width = 400,
+}: {
+  path: string | null;
+  alt: string;
+  className?: string;
+  width?: 400 | 800;
+}) {
   const { data } = useSignedImage(path, width);
   return (
     <div className={cn("overflow-hidden bg-muted", className)}>
@@ -85,11 +119,15 @@ export function ProductImage({ path, alt, className, width = 400 }: { path: stri
 
 export function SignInPrompt({ text }: { text: string }) {
   const { loading } = useAuth();
-  if (loading) return <p className="p-8 text-center text-sm text-muted-foreground">جارٍ التحميل…</p>;
+  if (loading)
+    return <p className="p-8 text-center text-sm text-muted-foreground">جارٍ التحميل…</p>;
   return (
     <div className="mx-auto mt-10 max-w-sm rounded-2xl border bg-card p-6 text-center">
       <p className="mb-4 font-bold">{text}</p>
-      <Link to="/account" className="inline-block rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground">
+      <Link
+        to="/account"
+        className="inline-block rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground"
+      >
         تسجيل الدخول
       </Link>
     </div>

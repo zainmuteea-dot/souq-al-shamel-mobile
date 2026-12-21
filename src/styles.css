@@ -161,6 +161,35 @@
   --brand-ink: oklch(0.27 0.07 258);
 }
 
+@keyframes account-icon-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px color-mix(in oklch, var(--icon-glow-color) 28%, transparent));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 9px color-mix(in oklch, var(--icon-glow-color) 58%, transparent));
+  }
+}
+
+.account-icon-glow {
+  animation: account-icon-glow 2.8s ease-in-out infinite;
+}
+
+.account-icon-glow-orange {
+  --icon-glow-color: var(--brand-orange);
+}
+
+.account-icon-glow-blue {
+  --icon-glow-color: var(--brand-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-icon-glow {
+    animation: none;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

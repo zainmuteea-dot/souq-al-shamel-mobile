@@ -82,11 +82,11 @@ function OrdersPage() {
     <>
       <PageHeader title="طلباتي" subtitle={current ? current.label : "كل طلباتك الدولية والمحلية"} />
       <Screen>
-        <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        <div className="mb-4 flex flex-wrap justify-center gap-2">
           <Link
             to="/orders"
             search={{}}
-            className={cn("shrink-0 rounded-full border px-4 py-2 text-sm font-bold", !status ? "border-primary bg-primary text-primary-foreground" : "bg-card")}
+            className={cn("whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-bold", !status ? "border-primary bg-primary text-primary-foreground" : "bg-card")}
           >
             الكل
           </Link>
@@ -95,7 +95,7 @@ function OrdersPage() {
               key={f.key}
               to="/orders"
               search={{ status: f.key }}
-              className={cn("shrink-0 rounded-full border px-4 py-2 text-sm font-bold", status === f.key ? "border-primary bg-primary text-primary-foreground" : "bg-card")}
+              className={cn("whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-bold", status === f.key ? "border-primary bg-primary text-primary-foreground" : "bg-card")}
             >
               {f.label}
             </Link>

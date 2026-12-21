@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, User } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader, Screen, SignInPrompt } from "@/components/app-shell";
 import { useAuth } from "@/lib/auth";
@@ -77,10 +78,34 @@ function OrdersPage() {
   });
   const list = (data ?? []).filter((o) => !status || orderGroup(o.status) === status);
   const current = ORDER_FILTERS.find((f) => f.key === status);
+  const navigate = useNavigate();
+  const goBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
+    else navigate({ to: "/account" });
+  };
 
   return (
     <>
-      <PageHeader title="طلباتي" subtitle={current ? current.label : "كل طلباتك الدولية والمحلية"} />
+      <PageHeader
+        title="طلباتي"
+        subtitle={current ? current.label : "كل طلباتك الدولية والمحلية"}
+        action={
+          <div className="flex shrink-0 items-center gap-2">
+            <Link to="/account" aria-label="حسابي" className="rounded-full bg-white/15 p-2">
+              <User className="size-5" />
+            </Link>
+            <button
+              type="button"
+              onClick={goBack}
+              aria-label="رجوع"
+              className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-2 text-sm font-bold"
+            >
+              رجوع
+              <ArrowLeft className="size-5" aria-hidden />
+            </button>
+          </div>
+        }
+      />
       <Screen>
         <div className="mb-4 flex flex-wrap justify-center gap-2">
           <Link

@@ -21,6 +21,7 @@ import { Route as NewOrderRouteImport } from './routes/new-order'
 import { Route as OffersRouteImport } from './routes/offers'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PayRouteImport } from './routes/pay'
+import { Route as PaymentMethodsRouteImport } from './routes/payment-methods'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as StoresRouteImport } from './routes/stores'
 import { Route as TrackRouteImport } from './routes/track'
@@ -88,6 +89,11 @@ const PayRoute = PayRouteImport.update({
   path: '/pay',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentMethodsRoute = PaymentMethodsRouteImport.update({
+  id: '/payment-methods',
+  path: '/payment-methods',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/offers': typeof OffersRoute
   '/orders': typeof OrdersRoute
   '/pay': typeof PayRoute
+  '/payment-methods': typeof PaymentMethodsRoute
   '/profile': typeof ProfileRoute
   '/stores': typeof StoresRoute
   '/track': typeof TrackRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/offers': typeof OffersRoute
   '/orders': typeof OrdersRoute
   '/pay': typeof PayRoute
+  '/payment-methods': typeof PaymentMethodsRoute
   '/profile': typeof ProfileRoute
   '/stores': typeof StoresRoute
   '/track': typeof TrackRoute
@@ -173,6 +181,7 @@ export interface FileRoutesById {
   '/offers': typeof OffersRoute
   '/orders': typeof OrdersRoute
   '/pay': typeof PayRoute
+  '/payment-methods': typeof PaymentMethodsRoute
   '/profile': typeof ProfileRoute
   '/stores': typeof StoresRoute
   '/track': typeof TrackRoute
@@ -195,6 +204,7 @@ export interface FileRouteTypes {
     | '/offers'
     | '/orders'
     | '/pay'
+    | '/payment-methods'
     | '/profile'
     | '/stores'
     | '/track'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/offers'
     | '/orders'
     | '/pay'
+    | '/payment-methods'
     | '/profile'
     | '/stores'
     | '/track'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/offers'
     | '/orders'
     | '/pay'
+    | '/payment-methods'
     | '/profile'
     | '/stores'
     | '/track'
@@ -256,6 +268,7 @@ export interface RootRouteChildren {
   OffersRoute: typeof OffersRoute
   OrdersRoute: typeof OrdersRoute
   PayRoute: typeof PayRoute
+  PaymentMethodsRoute: typeof PaymentMethodsRoute
   ProfileRoute: typeof ProfileRoute
   StoresRoute: typeof StoresRoute
   TrackRoute: typeof TrackRoute
@@ -350,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payment-methods': {
+      id: '/payment-methods'
+      path: '/payment-methods'
+      fullPath: '/payment-methods'
+      preLoaderRoute: typeof PaymentMethodsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -408,6 +428,7 @@ const rootRouteChildren: RootRouteChildren = {
   OffersRoute: OffersRoute,
   OrdersRoute: OrdersRoute,
   PayRoute: PayRoute,
+  PaymentMethodsRoute: PaymentMethodsRoute,
   ProfileRoute: ProfileRoute,
   StoresRoute: StoresRoute,
   TrackRoute: TrackRoute,

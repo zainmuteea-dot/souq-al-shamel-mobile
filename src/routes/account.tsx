@@ -137,7 +137,7 @@ function AccountHub() {
           <p className="mt-0.5 text-sm text-muted-foreground">إدارة حسابك وتفضيلاتك</p>
         </div>
         <div className="rounded-full bg-white text-brand-navy shadow-md ring-1 ring-border">
-          <NotificationBell />
+          <NotificationBell variant="light" />
         </div>
       </div>
 

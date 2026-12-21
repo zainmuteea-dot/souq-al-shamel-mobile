@@ -213,7 +213,8 @@ function AccountHub() {
         <MenuRow icon={Contact} label="الملف الشخصي" tone="orange" onClick={requireUser(() => void navigate({ to: "/profile" }))} />
         <MenuRow icon={MapPin} label="العناوين" tone="blue" onClick={requireUser(() => void navigate({ to: "/addresses" }))} />
         <MenuRow icon={Wallet} label="الرصيد" tone="orange" onClick={requireUser(() => void navigate({ to: "/wallet" }))} />
-        <MenuRow icon={Tag} label="كوبونات التخفيض" tone="blue" onClick={() => void navigate({ to: "/coupons" })} />
+        <MenuRow icon={CreditCard} label="طرق الدفع" tone="blue" onClick={() => void navigate({ to: "/payment-methods" })} />
+        <MenuRow icon={Tag} label="كوبونات التخفيض" tone="orange" onClick={() => void navigate({ to: "/coupons" })} />
       </section>
 
       <SectionTitle>التطبيق والدعم</SectionTitle>

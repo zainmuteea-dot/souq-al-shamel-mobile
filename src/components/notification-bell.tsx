@@ -60,7 +60,9 @@ function chime() {
 }
 
 /** جرس الإشعارات: يقرأ نفس جدول إشعارات الموقع، مع عدّاد غير المقروء وتنبيه فوري. */
-export function NotificationBell() {
+/** variant="dark" للرؤوس الزرقاء (الرئيسية)، و"light" للخلفيات الفاتحة (حسابي). */
+export function NotificationBell({ variant = "dark" }: { variant?: "dark" | "light" } = {}) {
+  const light = variant === "light";
   const { user, loading: authLoading } = useAuth();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -167,15 +169,19 @@ export function NotificationBell() {
         onClick={() => setOpen((o) => !o)}
         aria-label={unread.length ? `الإشعارات، ${unread.length} غير مقروء` : "الإشعارات"}
         aria-expanded={open}
-        className="relative flex size-11 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white shadow-[0_4px_12px_rgba(0,0,0,0.25)] transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        className={`relative flex size-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 ${
+          light
+            ? "border border-[#cfe0f5] bg-white text-[#FF7A1A] shadow-[0_6px_16px_rgba(11,58,102,0.14)] hover:bg-[#fff4ec] focus-visible:ring-[#FF7A1A]"
+            : "border border-white/30 bg-white/15 text-white shadow-[0_4px_12px_rgba(0,0,0,0.25)] hover:bg-white/25 focus-visible:ring-white"
+        }`}
       >
         <Bell
-          className={`size-[24px] fill-current text-white ${unread.length ? "animate-[bell-ring_1.8s_ease-in-out_infinite]" : ""}`}
+          className={`size-[24px] fill-current ${light ? "text-[#FF7A1A]" : "text-white"} ${unread.length ? "animate-[bell-ring_1.8s_ease-in-out_infinite]" : ""}`}
           strokeWidth={1.8}
           aria-hidden="true"
         />
         {unread.length > 0 && (
-          <span className="absolute right-1 top-1 flex min-w-[17px] items-center justify-center rounded-full bg-[#FF5A3C] px-1 text-[10px] font-black leading-[17px] text-white ring-2 ring-[#0b5689]">
+          <span className={`absolute right-1 top-1 flex min-w-[17px] items-center justify-center rounded-full bg-[#FF5A3C] px-1 text-[10px] font-black leading-[17px] text-white ring-2 ${light ? "ring-white" : "ring-[#0b5689]"}`}>
             {unread.length > 9 ? "9+" : unread.length}
           </span>
         )}

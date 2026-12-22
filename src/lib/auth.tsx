@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import { syncCartOwner } from "./cart";
 
 type AuthState = { user: User | null; loading: boolean };
 const AuthContext = createContext<AuthState>({ user: null, loading: true });
@@ -9,7 +10,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ user: null, loading: true });
   useEffect(() => {
     const sb = supabase();
-    const { data } = sb.auth.onAuthStateChange((_e, session) => {
+    const { data } = sb.auth.onAuthStateChange((event, session) => {
+      // نمسح السلة فقط عند تسجيل خروج صريح، لا عند ضعف الاتصال.
+      if (event === "SIGNED_OUT") syncCartOwner(null, true);
+      else if (session?.user) syncCartOwner(session.user.id);
       setState({ user: session?.user ?? null, loading: false });
     });
     void sb.auth.getUser().then(({ data: d }) => setState({ user: d.user ?? null, loading: false }));

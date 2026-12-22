@@ -5,6 +5,7 @@ import { PageHeader, Screen } from "@/components/app-shell";
 import { pageHead } from "@/lib/meta";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
+import { resolveOrderTotalYER } from "@/lib/order-total";
 
 export const Route = createFileRoute("/invoices")({
   head: () => pageHead("الفواتير", "عرض فواتيرك وحالات الدفع في السوق الشامل."),
@@ -15,6 +16,8 @@ export const Route = createFileRoute("/invoices")({
 type InvoiceItem = {
   key: string;
   orderId: string | null;
+  tracking: string | null;
+  owned: boolean;
   invoiceNumber: string;
   totalYer: number | null;
   paidYer: number | null;
@@ -22,23 +25,7 @@ type InvoiceItem = {
   createdAt: string | null;
 };
 
-const FIXED_YER_RATE = { SAR: 140, USD: 535 } as const;
-const cacheKey = (id: string) => `app-invoices:v1:${id}`;
-
-function resolveOrderTotalYER(stored: unknown, notes: string | null | undefined): number | null {
-  const m = (notes ?? "").match(/السعر المعلن:\s*([\d,]+(?:\.\d+)?)\s*([^|]*)/);
-  if (m) {
-    const amount = Number((m[1] ?? "").replace(/,/g, ""));
-    const cur = (m[2] ?? "").trim().toLowerCase();
-    if (Number.isFinite(amount) && amount > 0) {
-      if (cur.includes("سعودي") || cur.includes("ر.س") || cur.includes("sar")) return Math.round(amount * FIXED_YER_RATE.SAR);
-      if (cur.includes("$") || cur.includes("دولار") || cur.includes("usd")) return Math.round(amount * FIXED_YER_RATE.USD);
-      if (cur.includes("يمني") || cur.includes("ر.ي") || cur.includes("yer")) return Math.round(amount);
-    }
-  }
-  const saved = Number(stored);
-  return Number.isFinite(saved) && saved > 0 ? saved : null;
-}
+const cacheKey = (id: string) => `app-invoices:v2:${id}`;
 
 const money = (v: number | null) => (v == null ? "غير مسجل" : `${Math.round(v).toLocaleString("en-US")} ر.ي`);
 
@@ -148,6 +135,8 @@ function InvoicesPage() {
         return {
           key: `order-${id}`,
           orderId: id,
+          tracking: String(o.tracking_code ?? "").trim() || null,
+          owned: String(o.user_id ?? "") === user.id,
           invoiceNumber: String(inv?.invoice_number || o.tracking_code || `ORD-${id.slice(0, 8)}`),
           totalYer: total,
           paidYer: p,
@@ -163,6 +152,8 @@ function InvoicesPage() {
         list.push({
           key: `invoice-${inv.id}`,
           orderId: inv.order_id ? String(inv.order_id) : null,
+          tracking: String(inv.tracking_code ?? "").trim() || null,
+          owned: false,
           invoiceNumber: String(inv.invoice_number || String(inv.id).slice(0, 8)),
           totalYer: raw == null || !Number.isFinite(Number(raw)) ? null : Number(raw),
           paidYer: null,
@@ -204,8 +195,9 @@ function InvoicesPage() {
   }, [items]);
   const activeCount = items.filter((i) => i.remainingYer == null || i.remainingYer > 0).length;
 
-  const openPay = (orderId: string | null) => {
-    if (orderId) void navigate({ to: "/pay", search: { order: orderId } });
+  // صفحة الدفع تبحث برمز التتبع (مثل SQ-123456)، لذلك نمرر tracking وليس UUID الطلب.
+  const openPay = (tracking: string | null) => {
+    if (tracking) void navigate({ to: "/pay", search: { order: tracking } });
   };
 
   return (
@@ -285,7 +277,7 @@ function InvoicesPage() {
                       : inv.paidYer === 0
                         ? "غير مدفوعة"
                         : "بيانات الدفع غير مكتملة";
-                  const canPay = !!inv.orderId && inv.remainingYer != null && inv.remainingYer > 0;
+                  const canPay = inv.owned && !!inv.tracking && inv.remainingYer != null && inv.remainingYer > 0;
                   return (
                     <article key={inv.key} className="rounded-3xl border border-[#d8e6f7] bg-white p-4 shadow-sm">
                       <div className="flex items-center gap-3">
@@ -324,18 +316,18 @@ function InvoicesPage() {
                             <Check className="size-4" /> تم السداد بالكامل
                           </span>
                         ) : canPay ? (
-                          <button type="button" onClick={() => openPay(inv.orderId)} className="flex items-center justify-center gap-1 rounded-xl bg-gradient-to-l from-[#FF8A3D] to-[#F26B1D] py-2.5 text-sm font-bold text-white shadow-sm">
+                          <button type="button" onClick={() => openPay(inv.tracking)} className="flex items-center justify-center gap-1 rounded-xl bg-gradient-to-l from-[#FF8A3D] to-[#F26B1D] py-2.5 text-sm font-bold text-white shadow-sm">
                             <CreditCard className="size-4" /> ادفع المتبقي {money(inv.remainingYer)}
                           </button>
                         ) : (
                           <span className="flex items-center justify-center rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-500">
-                            {inv.orderId ? "بيانات المبلغ غير مكتملة" : "لا يتوفر طلب مرتبط للدفع"}
+                            {!inv.orderId || !inv.tracking ? "لا يتوفر طلب مرتبط للدفع" : !inv.owned ? "الطلب غير مرتبط بحسابك" : "بيانات المبلغ غير مكتملة"}
                           </span>
                         )}
                         <button
                           type="button"
-                          disabled={!inv.orderId}
-                          onClick={() => openPay(inv.orderId)}
+                          disabled={!inv.owned || !inv.tracking}
+                          onClick={() => openPay(inv.tracking)}
                           className="flex items-center gap-1 rounded-xl border border-[#cfe0f5] bg-white px-3 py-2.5 text-sm font-bold text-[#123F8C] disabled:opacity-50"
                         >
                           <Eye className="size-4" /> التفاصيل

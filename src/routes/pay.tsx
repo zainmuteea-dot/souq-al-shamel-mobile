@@ -24,7 +24,8 @@ import { supabase } from "@/lib/supabase";
 const FIXED_YER_RATE = { SAR: 140, USD: 535 } as const;
 const UNIFIED_PHONE = "772399744";
 const UNIFIED_NAME = "زين العابدين مطيع حاتم الوصابي";
-const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
+const MAX_RECEIPT_BYTES = 2 * 1024 * 1024;
+const RECEIPT_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 type Wallet = { key: string; label: string; grad: [string, string]; logoUrl: string };
 
@@ -267,13 +268,13 @@ function PayPage() {
     const input = e.currentTarget;
     const file = input.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("الملف المختار ليس صورة. اختر صورة واضحة لسند التحويل.");
+    if (!RECEIPT_TYPES.includes(file.type)) {
+      setError("نوع الصورة غير مدعوم. اختر صورة JPEG أو PNG أو WEBP.");
       input.value = "";
       return;
     }
     if (file.size > MAX_RECEIPT_BYTES) {
-      setError("حجم صورة السند أكبر من 5 ميغابايت. اختر صورة أصغر.");
+      setError("حجم صورة السند أكبر من 2MB. اختر صورة أصغر.");
       input.value = "";
       return;
     }
@@ -499,7 +500,7 @@ function PayPage() {
                   <input
                     ref={fileRef}
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     className="hidden"
                     onChange={onFile}
                   />

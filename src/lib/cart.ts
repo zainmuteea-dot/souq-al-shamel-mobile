@@ -29,6 +29,33 @@ function write(items: CartItem[]) {
   window.dispatchEvent(new Event(EVENT));
 }
 
+const OWNER_KEY = "alsouq_mobile_cart_owner";
+
+/**
+ * يربط السلة بالحساب الحالي على الجهاز:
+ * - عند تسجيل الخروج تُمسح السلة إذا كانت لحساب.
+ * - عند دخول حساب مختلف عن صاحب السلة تُمسح.
+ * - سلة الزائر (بدون صاحب) تبقى وتنتقل للحساب عند تسجيل الدخول.
+ */
+export function syncCartOwner(userId: string | null, signedOut = false) {
+  if (typeof window === "undefined") return;
+  try {
+    const owner = window.localStorage.getItem(OWNER_KEY);
+    if (signedOut) {
+      if (owner) {
+        window.localStorage.removeItem(OWNER_KEY);
+        write([]);
+      }
+      return;
+    }
+    if (!userId) return;
+    if (owner && owner !== userId) write([]);
+    if (owner !== userId) window.localStorage.setItem(OWNER_KEY, userId);
+  } catch {
+    /* التخزين المحلي غير متاح */
+  }
+}
+
 export function addToCart(items: CartItem[], item: CartItem): CartItem[] {
   const existing = items.find((i) => i.productId === item.productId);
   if (!existing) return [...items, { ...item, quantity: Math.min(item.quantity, item.stock) }];

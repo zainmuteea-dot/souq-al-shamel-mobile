@@ -5,6 +5,7 @@ import { PageHeader, Screen, SignInPrompt } from "@/components/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { fetchMyOrders } from "@/lib/marketplace";
+import { resolveOrderTotalYER } from "@/lib/order-total";
 import { date, money } from "@/lib/format";
 import { pageHead } from "@/lib/meta";
 import { ORDER_FILTERS, STATUS_LABEL, isOrderFilter, orderGroup, type OrderFilter } from "@/lib/order-filters";
@@ -33,7 +34,7 @@ async function fetchAllOrders(userId: string): Promise<Row[]> {
   const [intl, local] = await Promise.all([
     supabase()
       .from("orders")
-      .select("id, tracking_code, product_name, status, total_cost_yer, created_at")
+      .select("id, tracking_code, product_name, status, total_cost_yer, notes, created_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
@@ -48,7 +49,7 @@ async function fetchAllOrders(userId: string): Promise<Row[]> {
       kind: "international" as const,
       title: String(o["product_name"] ?? "طلب متجر دولي"),
       status: String(o["status"] ?? "new"),
-      amount: o["total_cost_yer"] != null ? Number(o["total_cost_yer"]) : null,
+      amount: resolveOrderTotalYER(o["total_cost_yer"], (o["notes"] as string | null) ?? null),
       currency: "YER",
       createdAt: String(o["created_at"]),
       tracking: o["tracking_code"] ? String(o["tracking_code"]) : null,

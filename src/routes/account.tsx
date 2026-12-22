@@ -15,6 +15,7 @@ import {
   LogIn,
   LogOut,
   Pencil,
+  Receipt,
   MapPin,
   Moon,
   Phone,
@@ -214,7 +215,8 @@ function AccountHub() {
         <MenuRow icon={MapPin} label="العناوين" tone="blue" onClick={requireUser(() => void navigate({ to: "/addresses" }))} />
         <MenuRow icon={Wallet} label="الرصيد" tone="orange" onClick={requireUser(() => void navigate({ to: "/wallet" }))} />
         <MenuRow icon={CreditCard} label="طرق الدفع" tone="blue" onClick={() => void navigate({ to: "/payment-methods" })} />
-        <MenuRow icon={Tag} label="كوبونات التخفيض" tone="orange" onClick={() => void navigate({ to: "/coupons" })} />
+        <MenuRow icon={Receipt} label="الفواتير" tone="orange" onClick={requireUser(() => void navigate({ to: "/invoices" }))} />
+        <MenuRow icon={Tag} label="كوبونات التخفيض" tone="blue" onClick={() => void navigate({ to: "/coupons" })} />
       </section>
 
       <SectionTitle>التطبيق والدعم</SectionTitle>
@@ -241,7 +243,7 @@ function AccountHub() {
           }}
           extra={<span className="shrink-0 text-xs font-bold text-muted-foreground">{dark ? "داكن" : "فاتح"}</span>}
         />
-        <MenuRow icon={ShieldCheck} tone="blue" label="سياسة الخصوصية" href={`${SITE}/privacy`} />
+        <MenuRow icon={ShieldCheck} tone="blue" label="سياسة الخصوصية" onClick={() => void navigate({ to: "/privacy" })} />
       </section>
 
       {user && (

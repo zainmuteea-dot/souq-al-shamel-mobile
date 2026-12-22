@@ -15,6 +15,7 @@ import { Route as AddressesRouteImport } from './routes/addresses'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CouponsRouteImport } from './routes/coupons'
 import { Route as InternationalRouteImport } from './routes/international'
+import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as LocalRouteImport } from './routes/local'
 import { Route as MerchantRouteImport } from './routes/merchant'
 import { Route as NewOrderRouteImport } from './routes/new-order'
@@ -58,6 +59,11 @@ const CouponsRoute = CouponsRouteImport.update({
 const InternationalRoute = InternationalRouteImport.update({
   id: '/international',
   path: '/international',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesRoute = InvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocalRoute = LocalRouteImport.update({
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/coupons': typeof CouponsRoute
   '/international': typeof InternationalRoute
+  '/invoices': typeof InvoicesRoute
   '/local': typeof LocalRoute
   '/merchant': typeof MerchantRoute
   '/new-order': typeof NewOrderRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/coupons': typeof CouponsRoute
   '/international': typeof InternationalRoute
+  '/invoices': typeof InvoicesRoute
   '/local': typeof LocalRoute
   '/merchant': typeof MerchantRoute
   '/new-order': typeof NewOrderRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/coupons': typeof CouponsRoute
   '/international': typeof InternationalRoute
+  '/invoices': typeof InvoicesRoute
   '/local': typeof LocalRoute
   '/merchant': typeof MerchantRoute
   '/new-order': typeof NewOrderRoute
@@ -207,6 +216,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/coupons'
     | '/international'
+    | '/invoices'
     | '/local'
     | '/merchant'
     | '/new-order'
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/coupons'
     | '/international'
+    | '/invoices'
     | '/local'
     | '/merchant'
     | '/new-order'
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/coupons'
     | '/international'
+    | '/invoices'
     | '/local'
     | '/merchant'
     | '/new-order'
@@ -274,6 +286,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CouponsRoute: typeof CouponsRoute
   InternationalRoute: typeof InternationalRoute
+  InvoicesRoute: typeof InvoicesRoute
   LocalRoute: typeof LocalRoute
   MerchantRoute: typeof MerchantRoute
   NewOrderRoute: typeof NewOrderRoute
@@ -332,6 +345,13 @@ declare module '@tanstack/react-router' {
       path: '/international'
       fullPath: '/international'
       preLoaderRoute: typeof InternationalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices': {
+      id: '/invoices'
+      path: '/invoices'
+      fullPath: '/invoices'
+      preLoaderRoute: typeof InvoicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/local': {
@@ -442,6 +462,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CouponsRoute: CouponsRoute,
   InternationalRoute: InternationalRoute,
+  InvoicesRoute: InvoicesRoute,
   LocalRoute: LocalRoute,
   MerchantRoute: MerchantRoute,
   NewOrderRoute: NewOrderRoute,

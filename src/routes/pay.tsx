@@ -16,12 +16,12 @@ import {
 } from "lucide-react";
 import { PageHeader, Screen, SignInPrompt } from "@/components/app-shell";
 import { useAuth } from "@/lib/auth";
+import { isUuid, resolveOrderTotalYER } from "@/lib/order-total";
 import { supabase } from "@/lib/supabase";
 
 // نفس منطق صفحة الدفع في الموقع: الدفعة تُحفظ في جدول payments بحالة pending
 // وتراجعها الإدارة من لوحة المدفوعات.
 
-const FIXED_YER_RATE = { SAR: 140, USD: 535 } as const;
 const UNIFIED_PHONE = "772399744";
 const UNIFIED_NAME = "زين العابدين مطيع حاتم الوصابي";
 const MAX_RECEIPT_BYTES = 2 * 1024 * 1024;
@@ -72,24 +72,6 @@ const WALLETS: Wallet[] = [
     logoUrl: "https://iconape.com/wp-content/files/uw/365504/png/alnajm-01.png",
   },
 ];
-
-function resolveOrderTotalYER(storedTotal: unknown, notes: string | null | undefined): number {
-  const m = (notes ?? "").match(/السعر المعلن:\s*([\d,]+(?:\.\d+)?)\s*([^|]*)/);
-  if (m) {
-    const amount = Number((m[1] ?? "").replace(/,/g, ""));
-    const cur = (m[2] ?? "").trim().toLowerCase();
-    if (Number.isFinite(amount) && amount > 0) {
-      if (cur.includes("سعودي") || cur.includes("ر.س") || cur.includes("sar"))
-        return Math.round(amount * FIXED_YER_RATE.SAR);
-      if (cur.includes("$") || cur.includes("دولار") || cur.includes("usd"))
-        return Math.round(amount * FIXED_YER_RATE.USD);
-      if (cur.includes("يمني") || cur.includes("ر.ي") || cur.includes("yer"))
-        return Math.round(amount);
-    }
-  }
-  const saved = Number(storedTotal);
-  return Number.isFinite(saved) && saved > 0 ? saved : 0;
-}
 
 function fmt(n: number) {
   if (!n || Number.isNaN(n)) return "0";
@@ -191,7 +173,7 @@ function PayPage() {
         .select(
           "id, tracking_code, customer_name, phone, product_name, notes, status, user_id, total_cost_yer",
         )
-        .eq("tracking_code", order)
+        .eq(isUuid(order) ? "id" : "tracking_code", order.trim())
         .maybeSingle();
       if (oErr) throw new Error(`تعذر تحميل بيانات الطلب: ${oErr.message}`);
       if (!o) {
@@ -223,7 +205,7 @@ function PayPage() {
         }
       }
 
-      const t = resolveOrderTotalYER(row["total_cost_yer"], row["notes"] as string | null);
+      const t = resolveOrderTotalYER(row["total_cost_yer"], row["notes"] as string | null) ?? 0;
       setInfo({
         id: String(row["id"]),
         tracking: String(row["tracking_code"] ?? order),

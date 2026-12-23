@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { PageHeader, Screen, SignInPrompt } from "@/components/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { normalizeProductUrl } from "@/lib/order-total";
+import { insertWithUniqueTracking, type InsertResult } from "@/lib/order-insert";
 import { loadCartCustomer, readCartCustomer, saveCartCustomer } from "@/lib/cart-customer";
 
 type Currency = "SAR" | "USD" | "YER";
@@ -124,6 +126,8 @@ function NewOrderPage() {
     if (!user || busy) return;
     const amount = Number(price);
     if (!url.trim()) return void toast.error("ضع رابط السلة أو المنتج.");
+    const productUrl = normalizeProductUrl(url);
+    if (!productUrl) return void toast.error("ضع رابطًا صحيحًا يبدأ بـ https:// من المتجر.");
     if (!price.trim() || !Number.isFinite(amount) || amount <= 0) return void toast.error("اكتب سعر السلة الصحيح (أكبر من صفر).");
     if (address.trim().length < 5) return void toast.error("اكتب عنوان التوصيل بالتفصيل (5 أحرف على الأقل).");
     if (name.trim().length < 2 || isUrlLike(name)) return void toast.error("اكتب اسم المستلم.");
@@ -132,41 +136,46 @@ function NewOrderPage() {
     setBusy(true);
     try {
       const sb = supabase();
-      const { data: auth } = await sb.auth.getUser();
-      if (!auth.user) return void toast.error("انتهت جلستك، سجّل الدخول مرة ثانية.");
-      const code = trackingCode();
-      const label = storeLabel(url, store);
+      // getSession يقرأ الجلسة المحفوظة على الجهاز، فلا يظهر «انتهت جلستك» عند ضعف الإنترنت.
+      const { data: sess } = await sb.auth.getSession();
+      const authUser = sess.session?.user ?? user;
+      if (!authUser) return void toast.error("انتهت جلستك، سجّل الدخول مرة ثانية.");
+      const label = storeLabel(productUrl, store);
       const notesSummary = [
         `العنوان: ${address.trim()}`,
         `السعر المعلن: ${price.trim()} ${CURRENCY_LABEL[currency]}`,
         notes.trim() ? `ملاحظات: ${notes.trim()}` : "",
       ].filter(Boolean).join(" | ");
-      const { data, error } = await sb
-        .from("orders")
-        .insert({
-          tracking_code: code,
-          order_number: code,
-          customer_name: name.trim(),
-          phone: phone.trim(),
-          product_link: url.trim(),
-          product_name: `طلب ${label}`,
-          notes: notesSummary,
-          total_cost_usd: currency === "USD" ? amount : null,
-          total_cost_sar: currency === "SAR" ? amount : null,
-          total_cost_yer: Math.round(amount * RATES[currency]),
-          quote_currency: currency,
-          original_currency: currency,
-          status: "جديد",
-          user_id: auth.user.id,
-          sms_status: "pending",
-        })
-        .select("id, tracking_code")
-        .single();
+      const { data, error, code } = await insertWithUniqueTracking<{ id: string; tracking_code: string }>(
+        (trackingValue) =>
+          sb
+            .from("orders")
+            .insert({
+              tracking_code: trackingValue,
+              order_number: trackingValue,
+              customer_name: name.trim(),
+              phone: phone.trim(),
+              product_link: productUrl,
+              product_name: `طلب ${label}`,
+              notes: notesSummary,
+              total_cost_usd: currency === "USD" ? amount : null,
+              total_cost_sar: currency === "SAR" ? amount : null,
+              total_cost_yer: Math.round(amount * RATES[currency]),
+              quote_currency: currency,
+              original_currency: currency,
+              status: "جديد",
+              user_id: authUser.id,
+              sms_status: "pending",
+            })
+            .select("id, tracking_code")
+            .single() as unknown as PromiseLike<InsertResult<{ id: string; tracking_code: string }>>,
+        trackingCode,
+      );
       if (error || !data) {
         console.error("order insert failed", error);
         return void toast.error(`تعذر حفظ الطلب: ${error?.message ?? "لم يصل تأكيد الحفظ"}`);
       }
-      saveCartCustomer(auth.user.id, { name: name.trim(), phone: phone.trim(), city: "", address: address.trim() });
+      saveCartCustomer(authUser.id, { name: name.trim(), phone: phone.trim(), city: "", address: address.trim() });
       setDone(String(data.tracking_code || code));
       window.scrollTo({ top: 0, behavior: "smooth" });
       // Same order confirmation as the website; the order is already saved whatever happens here.

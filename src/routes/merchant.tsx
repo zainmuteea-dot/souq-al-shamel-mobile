@@ -1,14 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
-import { Camera, ImagePlus, Loader2, PackagePlus, Store as StoreIcon } from "lucide-react";
+import { Camera, ImagePlus, Loader2, PackagePlus, RefreshCw, Store as StoreIcon, WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, ProductImage, Screen, SignInPrompt } from "@/components/app-shell";
 import { pageHead } from "@/lib/meta";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { uploadProductImage, PRODUCT_BUCKET } from "@/lib/images";
-import { fetchMyStore, fetchStoreProducts, type Product } from "@/lib/marketplace";
+import { fetchStoreProducts, type Product } from "@/lib/marketplace";
+import { useMerchantAccess } from "@/lib/merchant-access";
 
 export const Route = createFileRoute("/merchant")({
   head: () => pageHead("لوحة التاجر", "أضف منتجات متجرك وتابع حالة مراجعتها."),
@@ -26,21 +27,18 @@ const STATUS_LABELS: Record<string, { label: string; className: string }> = {
 const EMPTY_FORM = { title: "", description: "", category: "", price: "", oldPrice: "", currency: "YER", stock: "1" };
 
 function MerchantPage() {
-  const { user, loading } = useAuth();
-  const storeQuery = useQuery({
-    queryKey: ["merchant-my-store", user?.id],
-    enabled: !!user,
-    queryFn: fetchMyStore,
-  });
-  const store = storeQuery.data;
+  const access = useMerchantAccess();
+  const store = access.status === "active" || access.status === "suspended" ? access.store : null;
   const productsQuery = useQuery({
     queryKey: ["merchant-products", store?.id],
     enabled: !!store?.id,
     queryFn: () => fetchStoreProducts(store!.id),
   });
 
-  if (loading) return <Screen><p className="py-10 text-center text-sm text-muted-foreground">جارٍ التحميل…</p></Screen>;
-  if (!user) {
+  if (access.status === "loading") {
+    return <Screen><p className="py-10 text-center text-sm text-muted-foreground">جارٍ التحقق من حساب التاجر…</p></Screen>;
+  }
+  if (access.status === "signed_out") {
     return (
       <>
         <PageHeader title="لوحة التاجر" />
@@ -48,43 +46,85 @@ function MerchantPage() {
       </>
     );
   }
+  if (access.status === "error") {
+    return (
+      <>
+        <PageHeader title="لوحة التاجر" />
+        <Screen>
+          <div className="mt-6 rounded-3xl border border-red-200 bg-red-50 p-6 text-center">
+            <WifiOff className="mx-auto mb-3 size-10 text-red-500" aria-hidden />
+            <p className="mb-2 font-bold text-red-700">
+              {access.network ? "تعذر الاتصال بالإنترنت" : "تعذر التحقق من حساب التاجر"}
+            </p>
+            <p className="mb-4 text-sm text-red-700/80">
+              {access.network ? "تحقق من الاتصال ثم أعد المحاولة." : "حدث خطأ أثناء تحميل بيانات متجرك. أعد المحاولة بعد قليل."}
+            </p>
+            <button type="button" onClick={access.retry} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-l from-[#FF8A3D] to-[#F26B1D] px-6 py-3 font-bold text-white">
+              <RefreshCw className="size-4" aria-hidden /> إعادة المحاولة
+            </button>
+          </div>
+        </Screen>
+      </>
+    );
+  }
+  if (access.status === "not_merchant") return <NotMerchantScreen />;
 
+  const activeStore = access.store;
   return (
     <>
-      <PageHeader title="لوحة التاجر" subtitle={store?.name ?? undefined} />
+      <PageHeader title="لوحة التاجر" subtitle={activeStore.name ?? undefined} />
       <Screen>
-        {storeQuery.isLoading ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">جارٍ تحميل متجرك…</p>
-        ) : storeQuery.error ? (
-          <p className="rounded-2xl border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">تعذر تحميل بيانات متجرك. أعد المحاولة لاحقًا.</p>
-        ) : !store ? (
-          <div className="mt-6 rounded-2xl border bg-card p-6 text-center">
-            <StoreIcon className="mx-auto mb-3 size-10 text-primary" aria-hidden />
-            <p className="mb-2 font-bold">لا يوجد متجر مرتبط بحسابك</p>
-            <p className="mb-4 text-sm text-muted-foreground">تواصل مع إدارة السوق الشامل لتفعيل متجرك، ثم ارجع لإضافة المنتجات.</p>
-            <Link to="/account" className="inline-block rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground">حسابي</Link>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {store.status && store.status !== "active" ? (
-              <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">متجرك موقوف حاليًا، ولا يمكن إضافة منتجات حتى تعيد الإدارة تفعيله.</p>
+        <div className="space-y-6">
+          {access.status === "suspended" ? (
+            <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">متجرك موقوف حاليًا، ولا يمكن إضافة منتجات حتى تعيد الإدارة تفعيله.</p>
+          ) : (
+            <AddProductForm storeId={activeStore.id} />
+          )}
+          <section>
+            <h2 className="mb-3 text-base font-extrabold">منتجاتي</h2>
+            {productsQuery.isLoading ? (
+              <p className="text-sm text-muted-foreground">جارٍ التحميل…</p>
+            ) : !productsQuery.data?.length ? (
+              <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">لم تضف أي منتج بعد.</p>
             ) : (
-              <AddProductForm storeId={store.id} />
+              <ul className="space-y-3">
+                {productsQuery.data.map((p) => <ProductRow key={p.id} product={p} />)}
+              </ul>
             )}
-            <section>
-              <h2 className="mb-3 text-base font-extrabold">منتجاتي</h2>
-              {productsQuery.isLoading ? (
-                <p className="text-sm text-muted-foreground">جارٍ التحميل…</p>
-              ) : !productsQuery.data?.length ? (
-                <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">لم تضف أي منتج بعد.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {productsQuery.data.map((p) => <ProductRow key={p.id} product={p} />)}
-                </ul>
-              )}
-            </section>
+          </section>
+        </div>
+      </Screen>
+    </>
+  );
+}
+
+function NotMerchantScreen() {
+  return (
+    <>
+      <PageHeader title="لوحة التاجر" />
+      <Screen>
+        <div className="mt-6 rounded-3xl border border-[#d8e6f7] bg-white p-6 text-center shadow-sm">
+          <span className="icon-tile icon-tile-orange mx-auto mb-3 flex size-14 items-center justify-center">
+            <StoreIcon className="size-7" aria-hidden />
+          </span>
+          <p className="mb-2 font-display text-lg font-black text-brand-navy">هذا الحساب ليس حساب تاجر</p>
+          <p className="mb-5 text-sm text-slate-500">
+            لا يوجد متجر مرتبط بحسابك. لتفعيل متجرك تواصل مع إدارة السوق الشامل، ويمكنك المتابعة كعميل حتى ذلك.
+          </p>
+          <div className="flex flex-col gap-2">
+            <a
+              href="https://wa.me/967773370041?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%AA%D8%A7%D8%AC%D8%B1"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-xl bg-gradient-to-l from-[#FF8A3D] to-[#F26B1D] py-3 font-bold text-white"
+            >
+              طلب تفعيل متجر عبر واتساب
+            </a>
+            <Link to="/" className="rounded-xl border border-[#cfe0f5] bg-white py-3 font-bold text-[#123F8C]">
+              المتابعة كعميل
+            </Link>
           </div>
-        )}
+        </div>
       </Screen>
     </>
   );

@@ -31,6 +31,8 @@ import {
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { signIn, useAuth } from "@/lib/auth";
+import { fetchMyStore } from "@/lib/marketplace";
+import { merchantStatusOf } from "@/lib/merchant-access";
 import { supabase } from "@/lib/supabase";
 import { pageHead } from "@/lib/meta";
 import { isDarkTheme, setDarkTheme } from "@/lib/theme";
@@ -293,9 +295,22 @@ function LoginView({ onBack }: { onBack: () => void }) {
     setBusy(true);
     try {
       await signIn(phone, password);
-      toast.success(accountType === "merchant" ? "أهلًا بك في لوحة التاجر!" : "أهلًا بك في السوق الشامل!");
-      if (accountType === "merchant") void navigate({ to: "/merchant", replace: true });
-      else void navigate({ to: "/account", search: {}, replace: true });
+      if (accountType === "merchant") {
+        // نتحقق من وجود متجر مرتبط قبل الترحيب بالتاجر؛ لوحة التاجر تعرض الشاشة المناسبة لغير المؤهلين.
+        let status: "active" | "suspended" | "not_merchant" | "unknown" = "unknown";
+        try {
+          status = merchantStatusOf(await fetchMyStore());
+        } catch {
+          status = "unknown";
+        }
+        if (status === "active") toast.success("أهلًا بك في لوحة التاجر!");
+        else if (status === "suspended") toast.warning("متجرك موقوف حاليًا. تواصل مع الإدارة لإعادة تفعيله.");
+        else if (status === "not_merchant") toast.info("تم تسجيل الدخول، لكن هذا الحساب غير مسجل كتاجر.");
+        void navigate({ to: "/merchant", replace: true });
+      } else {
+        toast.success("أهلًا بك في السوق الشامل!");
+        void navigate({ to: "/account", search: {}, replace: true });
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "تعذر تسجيل الدخول. حاول مرة أخرى.");
     } finally {

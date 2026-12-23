@@ -1,25 +1,84 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { User } from "@supabase/supabase-js";
-import { supabase } from "./supabase";
+import type { Session, User } from "@supabase/supabase-js";
+import { SUPABASE_URL, supabase } from "./supabase";
 import { syncCartOwner } from "./cart";
+import { AuthFlowError, classifyAuthError } from "./auth-errors";
 
-type AuthState = { user: User | null; loading: boolean };
-const AuthContext = createContext<AuthState>({ user: null, loading: true });
+// offline=true: الجلسة محفوظة على الجهاز لكن تعذر تجديدها بسبب الاتصال؛ نُبقي المستخدم مسجلًا.
+type AuthState = { user: User | null; loading: boolean; offline: boolean };
+const AuthContext = createContext<AuthState>({ user: null, loading: true, offline: false });
+
+const STORAGE_KEY = `sb-${new URL(SUPABASE_URL).hostname.split(".")[0]}-auth-token`;
+
+/** المستخدم من الجلسة المحفوظة محليًا. Supabase يحذفها عند خروج حقيقي أو جلسة ملغاة، لا عند انقطاع الاتصال. */
+export function readStoredUser(): User | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Session> | null;
+    return raw?.user?.id ? (raw.user as User) : null;
+  } catch {
+    return null;
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({ user: null, loading: true });
+  const [state, setState] = useState<AuthState>({ user: null, loading: true, offline: false });
+  const [netOffline, setNetOffline] = useState(false);
+
   useEffect(() => {
     const sb = supabase();
-    const { data } = sb.auth.onAuthStateChange((event, session) => {
-      // نمسح السلة فقط عند تسجيل خروج صريح، لا عند ضعف الاتصال.
-      if (event === "SIGNED_OUT") syncCartOwner(null, true);
-      else if (session?.user) syncCartOwner(session.user.id);
-      setState({ user: session?.user ?? null, loading: false });
-    });
-    void sb.auth.getUser().then(({ data: d }) => setState({ user: d.user ?? null, loading: false }));
-    return () => data.subscription.unsubscribe();
+    const apply = (session: Session | null, signedOut: boolean) => {
+      if (session?.user) {
+        syncCartOwner(session.user.id);
+        setState({ user: session.user, loading: false, offline: false });
+        return;
+      }
+      if (signedOut) {
+        syncCartOwner(null, true);
+        setState({ user: null, loading: false, offline: false });
+        return;
+      }
+      // لا توجد جلسة صالحة الآن: إن بقيت جلسة محفوظة فالسبب الاتصال، فنحافظ على المستخدم.
+      const stored = readStoredUser();
+      setState({ user: stored, loading: false, offline: !!stored });
+    };
+
+    const { data } = sb.auth.onAuthStateChange((event, session) => apply(session, event === "SIGNED_OUT"));
+    // getSession يقرأ من الجهاز أولًا (بدل getUser الذي يحتاج الإنترنت وكان يُظهر المستخدم كأنه خرج).
+    void sb.auth
+      .getSession()
+      .then(({ data: d }) => apply(d.session, false))
+      .catch(() => apply(null, false));
+
+    const retry = () => {
+      setNetOffline(false);
+      void sb.auth.getSession().then(({ data: d }) => apply(d.session, false)).catch(() => undefined);
+    };
+    const goOffline = () => setNetOffline(true);
+    setNetOffline(typeof navigator !== "undefined" && !navigator.onLine);
+    window.addEventListener("online", retry);
+    window.addEventListener("offline", goOffline);
+    return () => {
+      data.subscription.unsubscribe();
+      window.removeEventListener("online", retry);
+      window.removeEventListener("offline", goOffline);
+    };
   }, []);
-  return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
+
+  const showBanner = !!state.user && (netOffline || state.offline);
+  return (
+    <AuthContext.Provider value={state}>
+      {showBanner ? (
+        <div
+          role="status"
+          className="fixed inset-x-0 top-0 z-[60] bg-amber-500 px-3 pt-[calc(env(safe-area-inset-top)+4px)] pb-1 text-center text-xs font-bold text-white"
+        >
+          لا يوجد اتصال بالإنترنت — جلستك محفوظة وستتحدث البيانات عند عودة الاتصال.
+        </div>
+      ) : null}
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export const useAuth = () => useContext(AuthContext);
@@ -49,7 +108,15 @@ export function normalizeYemenPhone(identifier: string): string {
 
 export async function signIn(identifier: string, password: string) {
   const phone = normalizeYemenPhone(identifier);
-  const { data, error } = await supabase().auth.signInWithPassword({ phone, password });
-  if (error || !data.user) throw new Error("رقم الجوال أو كلمة المرور غير صحيحة.");
+  if (typeof navigator !== "undefined" && !navigator.onLine) throw new AuthFlowError("network");
+  let result;
+  try {
+    result = await supabase().auth.signInWithPassword({ phone, password });
+  } catch (cause) {
+    throw new AuthFlowError(classifyAuthError(cause));
+  }
+  const { data, error } = result;
+  if (error) throw new AuthFlowError(classifyAuthError(error));
+  if (!data.user) throw new AuthFlowError("other");
   return data.user;
 }

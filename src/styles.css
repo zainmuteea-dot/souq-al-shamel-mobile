@@ -226,3 +226,8 @@
 @keyframes glass-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes glass-sweep { 0% { left: -60%; } 45%,100% { left: 130%; } }
 @media (prefers-reduced-motion: reduce) { .glass-card, .glass-shine::after { animation: none; } }
+
+/* نسخة زجاجية للبطاقات الزرقاء الداكنة: لمعة أخف حتى يبقى النص الأبيض واضحًا */
+.glass-dark { box-shadow: 0 14px 34px -14px rgba(4, 22, 52, 0.6), inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(255,255,255,0.08); }
+.glass-dark::before { background: linear-gradient(160deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 40%, transparent 62%); }
+.glass-dark .glass-shine::after, .glass-dark.glass-shine::after { opacity: 0.45; }

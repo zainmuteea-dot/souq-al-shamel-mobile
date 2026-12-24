@@ -1,3 +1,4 @@
+import { useGoBack } from "@/lib/use-go-back";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, CreditCard, Eye, Receipt, RefreshCw, User } from "lucide-react";
@@ -54,10 +55,7 @@ function InvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const goBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
-    else void navigate({ to: "/account" });
-  };
+  const goBack = useGoBack("/account");
 
   const load = useCallback(async (hasCache: boolean) => {
     if (!user) return;

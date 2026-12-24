@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useGoBack } from "@/lib/use-go-back";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, Copy, Info, Plus, User, Wallet } from "lucide-react";
@@ -24,13 +25,9 @@ const RECIPIENT_NAME = "زين العابدين مطيع حاتم الوصابي
 const RECIPIENT_NUMBER = "772399744";
 
 function PaymentMethodsPage() {
-  const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
 
-  const goBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
-    else navigate({ to: "/account" });
-  };
+  const goBack = useGoBack("/account");
 
   async function copyNumber() {
     try {

@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useGoBack } from "@/lib/use-go-back";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -49,7 +50,6 @@ function logoFor(method: string) {
 function WalletPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const navigate = useNavigate();
   const uid = user?.id ?? "";
   const [formOpen, setFormOpen] = useState(false);
   const txs = useQuery({
@@ -72,10 +72,7 @@ function WalletPage() {
   });
   const balance = (txs.data ?? []).reduce((s, t) => s + t.amount, 0);
 
-  const goBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
-    else navigate({ to: "/account" });
-  };
+  const goBack = useGoBack("/account");
 
   return (
     <>

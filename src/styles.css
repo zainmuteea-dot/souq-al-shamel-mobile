@@ -207,6 +207,8 @@
   animation: glass-float 6s ease-in-out infinite;
   animation-delay: var(--glass-delay, 0s);
   transition: box-shadow .25s ease;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 .glass-card::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
@@ -216,18 +218,35 @@
 .glass-card > span.absolute:not(.glass-shine) { position: absolute; }
 .glass-shine { overflow: hidden; border-radius: inherit; }
 .glass-shine::after {
-  content: ""; position: absolute; top: -40%; bottom: -40%; width: 38%; left: -60%;
+  content: ""; position: absolute; top: -40%; bottom: -40%; width: 38%; left: 0;
   background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.15) 35%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0.15) 65%, transparent 100%);
-  transform: skewX(-18deg);
+  transform: translateX(-160%) skewX(-18deg);
+  will-change: transform;
   animation: glass-sweep 4.8s ease-in-out infinite;
   animation-delay: var(--glass-delay, 0s);
 }
 .glass-card:active { box-shadow: 0 8px 20px -10px rgba(4,22,52,0.5), inset 0 1px 0 rgba(255,255,255,0.9); }
-@keyframes glass-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes glass-sweep { 0% { left: -60%; } 45%,100% { left: 130%; } }
+@keyframes glass-float { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,var(--glass-lift,-4px),0); } }
+@keyframes glass-sweep { 0% { transform: translateX(-160%) skewX(-18deg); } 45%,100% { transform: translateX(345%) skewX(-18deg); } }
 @media (prefers-reduced-motion: reduce) { .glass-card, .glass-shine::after { animation: none; } }
 
 /* نسخة زجاجية للبطاقات الزرقاء الداكنة: لمعة أخف حتى يبقى النص الأبيض واضحًا */
 .glass-dark { box-shadow: 0 14px 34px -14px rgba(4, 22, 52, 0.6), inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(255,255,255,0.08); }
 .glass-dark::before { background: linear-gradient(160deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 40%, transparent 62%); }
 .glass-dark .glass-shine::after, .glass-dark.glass-shine::after { opacity: 0.45; }
+
+.glass-dark { text-shadow: 0 1px 2px rgba(4, 22, 52, 0.35); }
+
+/* الشاشات الصغيرة: حركة أهدأ ولمعة أخف وظل أصغر حتى يبقى النص واضحًا والحركة سلسة */
+@media (max-width: 380px) {
+  .glass-card {
+    --glass-lift: -2px;
+    animation-duration: 7.5s;
+    box-shadow: 0 10px 24px -12px rgba(4, 22, 52, 0.5), inset 0 1px 0 rgba(255,255,255,0.85);
+  }
+  .glass-card::before { background: linear-gradient(160deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 34%, transparent 55%); }
+  .glass-dark { box-shadow: 0 10px 24px -12px rgba(4, 22, 52, 0.55), inset 0 1px 0 rgba(255,255,255,0.3); }
+  .glass-dark::before { background: linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 38%, transparent 58%); }
+  .glass-shine::after { opacity: 0.6; animation-duration: 6s; }
+  .glass-dark .glass-shine::after, .glass-dark.glass-shine::after { opacity: 0.3; }
+}

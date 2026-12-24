@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useGoBack } from "@/lib/use-go-back";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Tag, User } from "lucide-react";
 import { PageHeader, Screen } from "@/components/app-shell";
@@ -19,13 +20,9 @@ export const Route = createFileRoute("/offers")({
 });
 
 function Offers() {
-  const navigate = useNavigate();
   const { data, isLoading, error } = useQuery({ queryKey: ["offer-cards"], queryFn: fetchOfferCards, staleTime: 60_000 });
 
-  const goBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
-    else navigate({ to: "/stores" });
-  };
+  const goBack = useGoBack("/stores");
 
   return (
     <>

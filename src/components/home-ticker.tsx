@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Megaphone } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { toAppLink } from "@/lib/app-links";
 
 type TickerRow = {
   id: string;
@@ -13,15 +14,6 @@ type TickerRow = {
   ends_at: string | null;
 };
 
-// روابط الموقع التي لها صفحة مختلفة في التطبيق
-const HREF_MAP: Record<string, string> = { "/my-account": "/account", "/dashboard": "/" };
-const APP_ROUTES = ["/new-order", "/track", "/pay", "/account", "/stores", "/local", "/international", "/cart", "/orders", "/"];
-
-function appHref(href: string | null): string | null {
-  if (!href) return null;
-  const mapped = HREF_MAP[href] ?? href;
-  return APP_ROUTES.includes(mapped) ? mapped : null;
-}
 
 function isActiveNow(row: TickerRow, now: number) {
   const s = row.starts_at ? Date.parse(row.starts_at) : null;
@@ -56,7 +48,7 @@ export function HomeTicker() {
   if (rows.length === 0) return null;
 
   const items = rows.map((r) => {
-    const to = appHref(r.href);
+    const to = toAppLink(r.href);
     const body = (
       <span dir="rtl" className="flex shrink-0 items-center gap-2 px-5 text-[13px] font-bold text-white">
         {r.badge && (
@@ -72,7 +64,7 @@ export function HomeTicker() {
   const renderSet = (copy: number) =>
     items.map(({ id, to, body }) =>
       to ? (
-        <Link key={`${copy}-${id}`} to={to} tabIndex={copy ? -1 : 0} className="shrink-0">
+        <Link key={`${copy}-${id}`} to={to.to} search={to.search as never} tabIndex={copy ? -1 : 0} className="shrink-0">
           {body}
         </Link>
       ) : (

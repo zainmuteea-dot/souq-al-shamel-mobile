@@ -28,7 +28,7 @@ function StoresHub() {
 
       <div className="relative mx-auto max-w-md px-4 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
         <header
-          className="glass-card glass-dark relative isolate mb-7 flex items-center gap-3 overflow-hidden rounded-[24px] border border-white/25 bg-white/10 p-4 backdrop-blur-md"
+          className="glass-card glass-dark relative isolate mb-7 flex items-center gap-3 overflow-hidden rounded-[24px] border border-white/25 bg-white/10 p-[clamp(12px,3.6vw,16px)] backdrop-blur-md max-[380px]:bg-white/[0.14] max-[380px]:backdrop-blur-sm"
           style={{ ["--glass-delay" as string]: "0s" }}
         >
           <span aria-hidden="true" className="glass-shine pointer-events-none absolute inset-0" />
@@ -64,16 +64,16 @@ function StoresHub() {
         <h2 className="mb-3 mt-8 text-[24px] font-black">العروض والتخفيضات</h2>
         <Link
           to="/offers"
-          className="glass-card glass-dark relative isolate flex min-h-[130px] items-center gap-3 overflow-hidden rounded-[26px] border border-white/25 bg-gradient-to-l from-[#1E4A9C]/85 to-[#2B5DBA]/85 p-4 backdrop-blur-md"
+          className="glass-card glass-dark relative isolate flex min-h-[clamp(112px,34vw,130px)] items-center gap-3 overflow-hidden rounded-[26px] border border-white/25 bg-gradient-to-l from-[#1E4A9C] to-[#2B5DBA] p-[clamp(12px,3.6vw,16px)]"
           style={{ ["--glass-delay" as string]: "1.8s" }}
         >
           <span aria-hidden="true" className="glass-shine pointer-events-none absolute inset-0" />
           <span aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full border-[10px] border-[#FF8940]/60" />
           <div className="relative min-w-0 flex-1">
-            <p className="text-xl font-black">اكتشف عروض المتاجر</p>
-            <span className="mt-4 inline-block whitespace-nowrap rounded-full bg-[#F6DCC4] px-5 py-2.5 text-base font-black text-[#5A3418]">استكشف العروض</span>
+            <p className="text-[clamp(16px,5vw,20px)] font-black leading-snug">اكتشف عروض المتاجر</p>
+            <span className="mt-[clamp(10px,3vw,16px)] inline-block whitespace-nowrap rounded-full bg-[#F6DCC4] px-[clamp(14px,4.4vw,20px)] py-2.5 text-[clamp(13px,4vw,16px)] font-black text-[#5A3418]">استكشف العروض</span>
           </div>
-          <img src="/images/stores-offers.webp" width={435} height={336} loading="eager" decoding="async" alt="" aria-hidden="true" className="relative h-28 w-auto shrink-0 object-contain" />
+          <img src="/images/stores-offers.webp" width={435} height={336} loading="eager" decoding="async" alt="" aria-hidden="true" className="relative h-[clamp(76px,24vw,112px)] w-auto shrink-0 object-contain" />
         </Link>
       </div>
     </div>
@@ -99,7 +99,7 @@ function HubCard({
     <Link
       to={to}
       aria-label={title}
-      className={`glass-card relative isolate flex min-h-[320px] flex-col overflow-hidden rounded-[28px] border border-white/70 p-4 text-[#14243D] backdrop-blur-md ${
+      className={`glass-card relative isolate flex min-h-[clamp(260px,80vw,320px)] flex-col overflow-hidden rounded-[clamp(22px,7vw,28px)] border border-white/70 p-[clamp(12px,3.6vw,16px)] text-[#14243D] ${
         tone === "warm" ? "bg-gradient-to-b from-[#FFF4E8] to-[#FFE6CF]" : "bg-gradient-to-b from-[#EEF6FF] to-[#DCEBFF]"
       }`}
       style={{ ["--glass-delay" as string]: `${delay}s` }}
@@ -107,12 +107,12 @@ function HubCard({
       <span aria-hidden="true" className="glass-shine pointer-events-none absolute inset-0" />
       <span aria-hidden="true" className="pointer-events-none absolute -left-10 -top-10 size-32 rounded-full bg-white/50" />
       <div className="relative flex flex-1 items-center justify-center">
-        <img src={image} width={420} height={360} loading="eager" fetchPriority="high" decoding="async" alt="" aria-hidden="true" className="h-36 w-full object-contain" />
+        <img src={image} width={420} height={360} loading="eager" fetchPriority="high" decoding="async" alt="" aria-hidden="true" className="h-[clamp(100px,32vw,144px)] w-full object-contain" />
       </div>
-      <h3 className="relative mt-2 text-[26px] font-black leading-tight">{title}</h3>
-      <p className="relative mt-2 text-base text-[#3D4B63]">{subtitle}</p>
+      <h3 className="relative mt-2 text-[clamp(19px,6.2vw,26px)] font-black leading-tight">{title}</h3>
+      <p className="relative mt-1.5 text-[clamp(13px,4vw,16px)] font-semibold text-[#33425A]">{subtitle}</p>
       <span
-        className={`relative mt-4 flex size-10 items-center justify-center rounded-full text-white ${tone === "warm" ? "bg-[#FF8940]" : "bg-[#2E63C8]"}`}
+        className={`relative mt-[clamp(10px,3vw,16px)] flex size-[clamp(34px,10vw,40px)] items-center justify-center rounded-full text-white ${tone === "warm" ? "bg-[#FF8940]" : "bg-[#2E63C8]"}`}
       >
         <ArrowLeft className="size-5" aria-hidden="true" />
       </span>

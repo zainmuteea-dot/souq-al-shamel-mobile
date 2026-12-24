@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toAppLink } from "@/lib/app-links";
 import { Link } from "@tanstack/react-router";
 import {
   Bell,
@@ -99,14 +100,6 @@ function toneOf(n: NotificationItem): Tone {
   return { icon: Bell, box: "bg-gradient-to-br from-[#1E6FD9] to-[#0B3A66]", accent: "border-r-[#1E6FD9]" };
 }
 
-/** روابط إشعارات الموقع تُحوَّل لصفحات التطبيق المقابلة. */
-function appPath(href?: string | null): "/orders" | "/track" | "/wallet" | null {
-  if (!href) return null;
-  if (href.startsWith("/dashboard") || href.startsWith("/orders")) return "/orders";
-  if (href.startsWith("/track")) return "/track";
-  if (href.startsWith("/wallet") || href.startsWith("/pay")) return "/wallet";
-  return null;
-}
 
 function chime() {
   try {
@@ -352,7 +345,7 @@ export function NotificationBell({ variant = "dark" }: { variant?: "dark" | "lig
                 <ul className="space-y-2.5">
                   {items.map((n) => {
                     const isUnread = !readIds.has(n.id);
-                    const to = appPath(n.href);
+                    const link = toAppLink(n.href);
                     const tone = toneOf(n);
                     const Icon = tone.icon;
                     const { intro, fields, code } = parseNotificationText(n.message || n.body || "");
@@ -434,9 +427,10 @@ export function NotificationBell({ variant = "dark" }: { variant?: "dark" | "lig
                                 >
                                   <MapPin className="size-3.5" /> تتبع الشحنة
                                 </Link>
-                              ) : to ? (
+                              ) : link ? (
                                 <Link
-                                  to={to}
+                                  to={link.to}
+                                  search={link.search as never}
                                   onClick={() => {
                                     void markRead([n.id]);
                                     setOpen(false);

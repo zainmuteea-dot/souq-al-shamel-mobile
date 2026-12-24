@@ -1,3 +1,4 @@
+import { useGoBack } from "@/lib/use-go-back";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -45,10 +46,7 @@ function LocalStores() {
     if (putInCart(p)) toast.success("أُضيف إلى السلة");
   };
 
-  const goBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
-    else navigate({ to: "/stores" });
-  };
+  const goBack = useGoBack("/stores");
 
   const buyNow = (p: Product) => {
     if (putInCart(p)) navigate({ to: "/cart" });

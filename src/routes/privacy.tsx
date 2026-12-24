@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useGoBack } from "@/lib/use-go-back";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -69,11 +70,7 @@ const SECTIONS: Section[] = [
 ];
 
 function PrivacyPage() {
-  const navigate = useNavigate();
-  const goBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
-    else navigate({ to: "/account" });
-  };
+  const goBack = useGoBack("/account");
 
   return (
     <>

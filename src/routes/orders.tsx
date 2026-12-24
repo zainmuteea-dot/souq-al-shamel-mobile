@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useGoBack } from "@/lib/use-go-back";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, User } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader, Screen, SignInPrompt } from "@/components/app-shell";
@@ -79,11 +80,7 @@ function OrdersPage() {
   });
   const list = (data ?? []).filter((o) => !status || orderGroup(o.status) === status);
   const current = ORDER_FILTERS.find((f) => f.key === status);
-  const navigate = useNavigate();
-  const goBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
-    else navigate({ to: "/account" });
-  };
+  const goBack = useGoBack("/account");
 
   return (
     <>

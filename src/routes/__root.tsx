@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { SearchX } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "../lib/auth";
@@ -19,19 +20,28 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+    <div dir="rtl" className="flex min-h-screen items-center justify-center bg-background px-5 pb-24">
+      <div className="w-full max-w-md rounded-[28px] border border-brand-blue/15 bg-card p-7 text-center shadow-[0_12px_28px_rgba(5,20,60,0.10)]">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-gradient-to-b from-[#FF9A3D] to-[#F57C12] text-white shadow-lg shadow-brand-orange/25">
+          <SearchX className="size-8" aria-hidden />
+        </div>
+        <p className="mt-5 font-display text-6xl font-black text-brand-navy">404</p>
+        <h1 className="mt-3 font-display text-2xl font-black text-brand-navy">الصفحة غير موجودة</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          الرابط الذي فتحته غير صحيح أو أن الصفحة نُقلت. ارجع للرئيسية أو تصفح المتاجر.
         </p>
-        <div className="mt-6">
+        <div className="mt-6 grid grid-cols-2 gap-3">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="rounded-2xl bg-gradient-to-b from-[#FF9A3D] to-[#F57C12] px-4 py-3 text-sm font-black text-white shadow-md shadow-brand-orange/20"
           >
-            Go home
+            الرئيسية
+          </Link>
+          <Link
+            to="/stores"
+            className="rounded-2xl border border-brand-blue/30 bg-white px-4 py-3 text-sm font-black text-brand-navy"
+          >
+            المتاجر
           </Link>
         </div>
       </div>

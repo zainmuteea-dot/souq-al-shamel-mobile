@@ -91,12 +91,21 @@ export async function fetchOfferCards(): Promise<OfferCard[]> {
   return ((data ?? []) as Partial<OfferCard>[]).map(normalizeCard);
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** رقم العرض صالح الشكل؟ الرابط الغلط يُعامل كعرض غير موجود بدل خطأ اتصال. */
+export function isValidOfferId(cardId: string) {
+  return UUID_RE.test(cardId.trim());
+}
+
 export async function fetchOfferCard(cardId: string): Promise<OfferCard | null> {
+  if (!isValidOfferId(cardId)) return null;
   const db = supabase();
   const query = (columns: string) =>
     db.from("storefront_offer_cards").select(columns).eq("id", cardId).eq("is_active", true).maybeSingle();
   let { data, error } = await query(CARD_COLUMNS);
   if (isMissingColumn(error)) ({ data, error } = await query(CARD_BASE));
+  if (error?.code === "22P02") return null; // رقم عرض غير صالح
   if (error) throw error;
   return data ? normalizeCard(data as Partial<OfferCard>) : null;
 }

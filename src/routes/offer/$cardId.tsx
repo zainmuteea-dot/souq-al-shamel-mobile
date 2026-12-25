@@ -18,7 +18,7 @@ export const Route = createFileRoute("/offer/$cardId")({
 
 function OfferPage() {
   const { cardId } = Route.useParams();
-  const cardQuery = useQuery({ queryKey: ["offer-card", cardId], queryFn: () => fetchOfferCard(cardId) });
+  const cardQuery = useQuery({ queryKey: ["offer-card", cardId], queryFn: () => fetchOfferCard(cardId), retry: 1 });
   const card = cardQuery.data ?? null;
   const productsQuery = useQuery({
     queryKey: ["offer-products", cardId],
@@ -46,9 +46,13 @@ function OfferPage() {
         {cardQuery.isLoading && <p className="py-10 text-center text-sm text-muted-foreground">جارٍ تحميل العرض…</p>}
         {cardQuery.error && <p className="py-10 text-center text-sm text-destructive">تعذر تحميل العرض. تحقق من اتصالك.</p>}
         {cardQuery.isSuccess && !card && (
-          <div className="py-10 text-center">
-            <p className="mb-4 text-sm text-muted-foreground">العرض غير موجود أو لم يعد متاحًا.</p>
-            <Link to="/offers" className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">كل العروض</Link>
+          <div className="mt-4 rounded-[26px] border border-brand-blue/15 bg-card p-6 text-center shadow-[0_12px_28px_rgba(5,20,60,0.08)]">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-gradient-to-b from-[#FF9A3D] to-[#F57C12] text-white">
+              <Tag className="size-7" aria-hidden />
+            </div>
+            <h2 className="mt-4 text-lg font-black text-brand-navy">العرض غير موجود</h2>
+            <p className="mt-1.5 mb-5 text-sm leading-relaxed text-muted-foreground">ربما انتهى هذا العرض أو أن الرابط غير صحيح. تصفح العروض المتاحة الآن.</p>
+            <Link to="/offers" className="inline-block rounded-2xl bg-gradient-to-b from-[#FF9A3D] to-[#F57C12] px-6 py-3 text-sm font-black text-white">كل العروض</Link>
           </div>
         )}
 

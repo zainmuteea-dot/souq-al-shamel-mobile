@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { salesMap } from "./best-sellers";
 
 export type Store = {
   id: string;
@@ -23,6 +24,8 @@ export type Product = {
   status: string;
   review_note?: string | null;
   created_at: string;
+  /** Delivered quantity sold (from marketplace_get_best_selling_products). */
+  sold?: number | undefined;
 };
 export type MerchantOrder = {
   id: string;
@@ -61,7 +64,14 @@ export async function fetchMarketplace() {
   if (e2) throw e2;
   const storeList = (stores ?? []) as Store[];
   const active = new Set(storeList.map((s) => s.id));
-  return { stores: storeList, products: list.filter((p) => active.has(p.store_id)).map((p) => ({ ...p, price: Number(p.price) })) };
+  // Sales = sum of quantities in delivered merchant orders per product. A failure here must not break the page.
+  const sales = await sb
+    .rpc("marketplace_get_best_selling_products", { _limit: 50 })
+    .then(({ data, error: e3 }) => (e3 ? new Map<string, number>() : salesMap(data)), () => new Map<string, number>());
+  const visible = list
+    .filter((p) => active.has(p.store_id))
+    .map((p) => ({ ...p, price: Number(p.price), sold: sales.get(p.id) ?? 0 }));
+  return { stores: storeList, products: visible };
 }
 
 export async function fetchMyStore(): Promise<(Store & { status?: string }) | null> {

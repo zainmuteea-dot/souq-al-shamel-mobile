@@ -8,6 +8,7 @@ import { PageHeader, ProductImage, Screen } from "@/components/app-shell";
 import { fetchMarketplace, type Product } from "@/lib/marketplace";
 import { useCart } from "@/lib/cart";
 import { money } from "@/lib/format";
+import { sortByBestSelling } from "@/lib/best-sellers";
 
 export const Route = createFileRoute("/local")({
   head: () => ({
@@ -31,7 +32,7 @@ function LocalStores() {
   const navigate = useNavigate();
   const { data, isLoading, error } = useQuery({ queryKey: ["marketplace"], queryFn: fetchMarketplace });
   const term = q.trim();
-  const products = (data?.products ?? []).filter((p) => !term || p.title.includes(term) || (p.category ?? "").includes(term));
+  const products = sortByBestSelling(data?.products ?? []).filter((p) => !term || p.title.includes(term) || (p.category ?? "").includes(term));
   const stores = new Map((data?.stores ?? []).map((s) => [s.id, s]));
   const shownProducts = allProducts || term ? products : products.slice(0, 6);
 
@@ -108,7 +109,7 @@ function LocalStores() {
 
         {data && (
           <section>
-            <SectionHead title={term ? "نتائج البحث" : "أحدث المنتجات"} open={allProducts} onToggle={() => setAllProducts((v) => !v)} show={!term && products.length > 6} />
+            <SectionHead title={term ? "نتائج البحث" : "الأكثر مبيعاً"} open={allProducts} onToggle={() => setAllProducts((v) => !v)} show={!term && products.length > 6} />
             {products.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">لا توجد منتجات متاحة حاليًا.</p>
             ) : (

@@ -25,6 +25,7 @@ import { Route as PayRouteImport } from './routes/pay'
 import { Route as PaymentMethodsRouteImport } from './routes/payment-methods'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as StoresRouteImport } from './routes/stores'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as WalletRouteImport } from './routes/wallet'
@@ -111,6 +112,11 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoresRoute = StoresRouteImport.update({
   id: '/stores',
   path: '/stores',
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/payment-methods': typeof PaymentMethodsRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
   '/stores': typeof StoresRoute
   '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/payment-methods': typeof PaymentMethodsRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
   '/stores': typeof StoresRoute
   '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
@@ -201,6 +209,7 @@ export interface FileRoutesById {
   '/payment-methods': typeof PaymentMethodsRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
   '/stores': typeof StoresRoute
   '/track': typeof TrackRoute
   '/wallet': typeof WalletRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/payment-methods'
     | '/privacy'
     | '/profile'
+    | '/register'
     | '/stores'
     | '/track'
     | '/wallet'
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/payment-methods'
     | '/privacy'
     | '/profile'
+    | '/register'
     | '/stores'
     | '/track'
     | '/wallet'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/payment-methods'
     | '/privacy'
     | '/profile'
+    | '/register'
     | '/stores'
     | '/track'
     | '/wallet'
@@ -296,6 +308,7 @@ export interface RootRouteChildren {
   PaymentMethodsRoute: typeof PaymentMethodsRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
+  RegisterRoute: typeof RegisterRoute
   StoresRoute: typeof StoresRoute
   TrackRoute: typeof TrackRoute
   WalletRoute: typeof WalletRoute
@@ -417,6 +430,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stores': {
       id: '/stores'
       path: '/stores'
@@ -472,6 +492,7 @@ const rootRouteChildren: RootRouteChildren = {
   PaymentMethodsRoute: PaymentMethodsRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
+  RegisterRoute: RegisterRoute,
   StoresRoute: StoresRoute,
   TrackRoute: TrackRoute,
   WalletRoute: WalletRoute,

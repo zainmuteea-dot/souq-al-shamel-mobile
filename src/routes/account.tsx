@@ -414,14 +414,9 @@ function LoginView({ onBack }: { onBack: () => void }) {
                 </label>
 
                 <div className="-mt-2 flex items-center justify-between gap-3">
-                  <a
-                    href="https://alsouq-alshamel.vercel.app/register"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm font-black text-brand-orange"
-                  >
+                  <Link to="/register" className="text-sm font-black text-brand-orange">
                     إنشاء حساب
-                  </a>
+                  </Link>
                   <a
                     href="https://alsouq-alshamel.vercel.app/forgot-password"
                     target="_blank"
@@ -474,14 +469,9 @@ function LoginView({ onBack }: { onBack: () => void }) {
         {!user && !loading && (
           <p className="mt-5 text-center text-base text-brand-cream">
             ليس لديك حساب؟{" "}
-            <a
-              href="https://alsouq-alshamel.vercel.app/register"
-              target="_blank"
-              rel="noreferrer"
-              className="font-bold text-brand-orange underline underline-offset-4"
-            >
+            <Link to="/register" className="font-bold text-brand-orange underline underline-offset-4">
               إنشاء حساب
-            </a>
+            </Link>
           </p>
         )}
       </div>

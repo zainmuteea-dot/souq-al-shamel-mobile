@@ -413,7 +413,15 @@ function LoginView({ onBack }: { onBack: () => void }) {
                   </span>
                 </label>
 
-                <div className="-mt-2 text-left">
+                <div className="-mt-2 flex items-center justify-between gap-3">
+                  <a
+                    href="https://alsouq-alshamel.vercel.app/register"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm font-black text-brand-orange"
+                  >
+                    إنشاء حساب
+                  </a>
                   <a
                     href="https://alsouq-alshamel.vercel.app/forgot-password"
                     target="_blank"

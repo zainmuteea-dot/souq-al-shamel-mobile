@@ -9,14 +9,22 @@ import { fetchMyOrders } from "@/lib/marketplace";
 import { resolveOrderTotalYER } from "@/lib/order-total";
 import { date, money } from "@/lib/format";
 import { pageHead } from "@/lib/meta";
-import { ORDER_FILTERS, STATUS_LABEL, isOrderFilter, orderGroup, type OrderFilter } from "@/lib/order-filters";
+import { orderStatusLabel } from "@/lib/order-status";
+import {
+  ORDER_FILTERS,
+  STATUS_LABEL,
+  isOrderFilter,
+  orderGroup,
+  type OrderFilter,
+} from "@/lib/order-filters";
 import { cn } from "@/lib/utils";
 
 type OrdersSearch = { status?: OrderFilter };
 
 export const Route = createFileRoute("/orders")({
   head: () => pageHead("طلباتي", "تتبع حالة طلباتك الدولية والمحلية."),
-  validateSearch: (s: Record<string, unknown>): OrdersSearch => (isOrderFilter(s["status"]) ? { status: s["status"] } : {}),
+  validateSearch: (s: Record<string, unknown>): OrdersSearch =>
+    isOrderFilter(s["status"]) ? { status: s["status"] } : {},
   component: OrdersPage,
 });
 
@@ -109,7 +117,10 @@ function OrdersPage() {
           <Link
             to="/orders"
             search={{}}
-            className={cn("whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-bold", !status ? "border-primary bg-primary text-primary-foreground" : "bg-card")}
+            className={cn(
+              "whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-bold",
+              !status ? "border-primary bg-primary text-primary-foreground" : "bg-card",
+            )}
           >
             الكل
           </Link>
@@ -118,7 +129,10 @@ function OrdersPage() {
               key={f.key}
               to="/orders"
               search={{ status: f.key }}
-              className={cn("whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-bold", status === f.key ? "border-primary bg-primary text-primary-foreground" : "bg-card")}
+              className={cn(
+                "whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-bold",
+                status === f.key ? "border-primary bg-primary text-primary-foreground" : "bg-card",
+              )}
             >
               {f.label}
             </Link>
@@ -133,8 +147,13 @@ function OrdersPage() {
           <p className="py-10 text-center text-sm text-destructive">تعذر تحميل الطلبات.</p>
         ) : !list.length ? (
           <div className="py-10 text-center">
-            <p className="text-sm text-muted-foreground">{current ? `لا توجد طلبات «${current.label}».` : "لا توجد طلبات بعد."}</p>
-            <Link to="/stores" className="mt-4 inline-block rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground">
+            <p className="text-sm text-muted-foreground">
+              {current ? `لا توجد طلبات «${current.label}».` : "لا توجد طلبات بعد."}
+            </p>
+            <Link
+              to="/stores"
+              className="mt-4 inline-block rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground"
+            >
               ابدأ التسوق
             </Link>
           </div>
@@ -147,10 +166,12 @@ function OrdersPage() {
                   <span
                     className={cn(
                       "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold",
-                      o.status === "cancelled" ? "bg-destructive/10 text-destructive" : "bg-accent text-accent-foreground",
+                      o.status === "cancelled"
+                        ? "bg-destructive/10 text-destructive"
+                        : "bg-accent text-accent-foreground",
                     )}
                   >
-                    {STATUS_LABEL[o.status] ?? o.status}
+                    {STATUS_LABEL[o.status] ?? orderStatusLabel(o.status)}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -162,11 +183,19 @@ function OrdersPage() {
                     <span className="text-xs text-muted-foreground" dir="ltr">
                       #{o.tracking}
                     </span>
-                    <Link to="/track" search={{ order: o.tracking }} className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-primary">
+                    <Link
+                      to="/track"
+                      search={{ order: o.tracking }}
+                      className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-primary"
+                    >
                       تتبع الشحنة
                     </Link>
                     {orderGroup(o.status) === "unpaid" && (
-                      <Link to="/pay" search={{ order: o.tracking }} className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
+                      <Link
+                        to="/pay"
+                        search={{ order: o.tracking }}
+                        className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground"
+                      >
                         ادفع الآن
                       </Link>
                     )}

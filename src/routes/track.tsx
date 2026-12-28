@@ -5,22 +5,14 @@ import { PageHeader, Screen } from "@/components/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { loadCartCustomer, readCartCustomer } from "@/lib/cart-customer";
+import {
+  ORDER_STATUS_STEPS,
+  normalizeOrderStatus,
+  orderStatusIndex,
+  orderStatusLabel,
+} from "@/lib/order-status";
 
 // نفس طريقة البحث في صفحة التتبع بالموقع: رقم التتبع + رقم الهاتف معًا.
-
-const STATUS_STEPS: Array<{ key: string; label: string }> = [
-  { key: "new", label: "تم استلام الطلب" },
-  { key: "accepted", label: "تم قبول الطلب" },
-  { key: "pricing", label: "جارٍ التسعير" },
-  { key: "priced_waiting_pay", label: "بانتظار الدفع" },
-  { key: "purchased", label: "تم الشراء" },
-  { key: "processing", label: "قيد التجهيز" },
-  { key: "international_ship", label: "شحن دولي" },
-  { key: "shipped", label: "تم الشحن" },
-  { key: "local_warehouse", label: "وصل المستودع المحلي" },
-  { key: "out_for_delivery", label: "خرج للتوصيل" },
-  { key: "delivered", label: "تم التسليم" },
-];
 
 function normalizeDigits(v: string) {
   return v.replace(/[٠-٩۰-۹]/g, (d) => {
@@ -128,9 +120,11 @@ function TrackPage() {
     }
   }
 
-  const cancelled = found?.status === "cancelled";
-  const stepIndex = found ? STATUS_STEPS.findIndex((s) => s.key === found.status) : -1;
-  const statusLabel = cancelled ? "ملغي" : (STATUS_STEPS[stepIndex]?.label ?? found?.status ?? "");
+  // الحالة المحفوظة قد تكون مفتاحًا جديدًا أو اسمًا قديمًا؛ نقرأها من المصدر الموحد.
+  const statusKey = found ? normalizeOrderStatus(found.status) : null;
+  const cancelled = statusKey === "cancelled";
+  const stepIndex = found ? orderStatusIndex(found.status) : -1;
+  const statusLabel = found ? orderStatusLabel(found.status) : "";
 
   return (
     <>
@@ -238,26 +232,52 @@ function TrackPage() {
             )}
             {!cancelled && (
               <ol className="mt-4 space-y-2.5 border-r-2 border-[#E3EEF8] pr-4">
-                {STATUS_STEPS.map((s, i) => {
-                  const done = stepIndex >= 0 && i <= stepIndex;
+                {ORDER_STATUS_STEPS.map((s, i) => {
+                  const done = stepIndex >= 0 && i < stepIndex;
+                  const current = i === stepIndex;
+                  const finished = current && s.key === "delivered";
                   return (
-                    <li key={s.key} className="relative flex items-center gap-2 text-xs">
+                    <li
+                      key={s.key}
+                      aria-current={current ? "step" : undefined}
+                      className="relative flex items-center gap-2 text-xs"
+                    >
                       <span
-                        className={`absolute -right-[23px] grid size-4 place-items-center rounded-full ${done ? "bg-emerald-500 text-white" : "bg-[#E3EEF8]"}`}
+                        className={`absolute -right-[23px] grid size-4 place-items-center rounded-full ${
+                          done || finished
+                            ? "bg-emerald-500 text-white"
+                            : current
+                              ? "bg-[#F97316] text-white ring-4 ring-[#FFE3CC]"
+                              : "bg-[#E3EEF8]"
+                        }`}
                       >
-                        {done && <Check className="size-2.5" strokeWidth={3} />}
+                        {(done || finished) && <Check className="size-2.5" strokeWidth={3} />}
+                        {current && !finished && (
+                          <span className="size-1.5 rounded-full bg-white" />
+                        )}
                       </span>
                       <span
-                        className={done ? "font-black text-[#14243D]" : "text-muted-foreground"}
+                        className={
+                          current
+                            ? "font-black text-[#E97419]"
+                            : done
+                              ? "font-black text-[#14243D]"
+                              : "text-muted-foreground"
+                        }
                       >
                         {s.label}
                       </span>
+                      {current && (
+                        <span className="rounded-full bg-[#FFF1E3] px-2 py-0.5 text-[10px] font-black text-[#E97419]">
+                          الحالية
+                        </span>
+                      )}
                     </li>
                   );
                 })}
               </ol>
             )}
-            {found.status === "priced_waiting_pay" && (
+            {statusKey === "priced_waiting_pay" && (
               <Link
                 to="/pay"
                 search={{ order: found.tracking }}

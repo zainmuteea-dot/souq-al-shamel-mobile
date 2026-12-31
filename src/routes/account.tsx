@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   BadgeCheck,
+  Camera,
   ChevronDown,
   ChevronLeft,
   CircleCheck,
@@ -11,6 +12,7 @@ import {
   EyeOff,
   Headset,
   Hourglass,
+  Loader2,
   LockKeyhole,
   LogIn,
   LogOut,
@@ -28,9 +30,10 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { signIn, useAuth } from "@/lib/auth";
+import { avatarUrlOf, uploadAvatar } from "@/lib/avatar";
 import { fetchMyStore } from "@/lib/marketplace";
 import { merchantStatusOf } from "@/lib/merchant-access";
 import { supabase } from "@/lib/supabase";
@@ -131,6 +134,26 @@ function AccountHub() {
   const requireUser = (action: () => void) => () => (user ? action() : goLogin());
   const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
   const name = String(meta["full_name"] ?? meta["name"] ?? "").trim();
+  const avatarUrl = avatarUrlOf(meta);
+  const avatarInput = useRef<HTMLInputElement>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarBroken, setAvatarBroken] = useState(false);
+  useEffect(() => setAvatarBroken(false), [avatarUrl]);
+
+  const onAvatarPicked = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !user) return;
+    setAvatarBusy(true);
+    try {
+      await uploadAvatar(user.id, file, avatarUrl);
+      toast.success("تم تحديث صورتك");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "تعذر رفع الصورة، حاول مرة أخرى.");
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
 
   return (
     <main className="mx-auto min-h-screen max-w-md bg-background px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-32 text-foreground">
@@ -151,10 +174,42 @@ function AccountHub() {
           <p className="relative py-6 text-center text-sm text-white/80">جارٍ التحميل…</p>
         ) : user ? (
           <div className="relative flex items-center gap-3">
-            <span className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FFA048] to-[#E8620A] font-display text-2xl font-black text-white ring-4 ring-white/25">
-              {(name || "؟").charAt(0).toUpperCase()}
+            <button
+              type="button"
+              onClick={() => avatarInput.current?.click()}
+              disabled={avatarBusy}
+              className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FFA048] to-[#E8620A] font-display text-2xl font-black text-white ring-4 ring-white/25 transition-transform active:scale-95 disabled:opacity-80"
+              aria-label={avatarUrl ? "تغيير الصورة الشخصية" : "إضافة صورة شخصية"}
+            >
+              {avatarUrl && !avatarBroken ? (
+                <img
+                  src={avatarUrl}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="size-full rounded-full object-cover"
+                  onError={() => setAvatarBroken(true)}
+                />
+              ) : (
+                (name || "؟").charAt(0).toUpperCase()
+              )}
+              {avatarBusy ? (
+                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45">
+                  <Loader2 className="size-6 animate-spin" aria-hidden />
+                </span>
+              ) : null}
               <BadgeCheck className="absolute -bottom-1 -left-1 size-6 rounded-full bg-white p-0.5 text-[#123F8C]" aria-hidden />
-            </span>
+              <span className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full bg-brand-orange text-white ring-2 ring-white">
+                <Camera className="size-3.5" aria-hidden />
+              </span>
+            </button>
+            <input
+              ref={avatarInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => void onAvatarPicked(e)}
+            />
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-xl font-black">{name || "أهلًا بك"}</p>
               <p className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-sm font-bold" dir="ltr">

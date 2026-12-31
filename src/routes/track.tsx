@@ -89,27 +89,16 @@ function TrackPage() {
       return setError("أدخل رقم هاتف يمني صحيحًا يبدأ بـ 7 أو بمفتاح اليمن +967.");
     setLoading(true);
     try {
-      const { data, error: qErr } = await supabase()
-        .from("orders")
-        .select("tracking_code, customer_name, product_name, status, created_at")
-        .ilike("tracking_code", q)
-        .in("phone", phones)
-        .order("created_at", { ascending: false })
-        .limit(2);
+      const { data, error: qErr } = await supabase().rpc("track_order", { _code: q.trim(), _phone: phone.trim() });
       if (qErr) throw qErr;
-      const rows = (data ?? []) as Array<Record<string, unknown>>;
-      if (rows.length > 1) {
-        setError("تعذّر تحديد طلب واحد بهذا الرقم. تواصل مع خدمة العملاء للمساعدة.");
-        return;
-      }
-      const r = rows[0];
-      if (r) {
+      const row = (Array.isArray(data) ? data[0] : null) as Record<string, unknown> | null | undefined;
+      if (row) {
         setFound({
-          tracking: String(r["tracking_code"] ?? q),
-          customer: String(r["customer_name"] ?? ""),
-          product: String(r["product_name"] ?? "طلب متجر دولي"),
-          status: String(r["status"] ?? "new"),
-          createdAt: String(r["created_at"] ?? ""),
+          tracking: String(row["tracking_code"] ?? q),
+          customer: "",
+          product: String(row["product_name"] ?? "طلب متجر دولي"),
+          status: String(row["status"] ?? "new"),
+          createdAt: String(row["created_at"] ?? ""),
         });
       }
       setSearched(true);

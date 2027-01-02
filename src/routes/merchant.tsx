@@ -113,7 +113,7 @@ function NotMerchantScreen() {
           </p>
           <div className="flex flex-col gap-2">
             <a
-              href="https://wa.me/967773370041?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%AA%D8%A7%D8%AC%D8%B1"
+              href="https://wa.me/967772399744?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%AA%D8%A7%D8%AC%D8%B1"
               target="_blank"
               rel="noreferrer"
               className="rounded-xl bg-gradient-to-l from-[#FF8A3D] to-[#F26B1D] py-3 font-bold text-white"

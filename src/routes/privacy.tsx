@@ -141,7 +141,7 @@ function PrivacyPage() {
               <b dir="ltr" className="text-sm text-brand-navy">support@alshamel.ye</b>
             </span>
           </a>
-          <a href="https://wa.me/967773370041" target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-3 rounded-2xl border border-[#e4edf6] p-3">
+          <a href="https://wa.me/967772399744" target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-3 rounded-2xl border border-[#e4edf6] p-3">
             <span className="icon-tile icon-tile-orange size-9 shrink-0"><Phone className="size-4" aria-hidden /></span>
             <span className="min-w-0">
               <small className="block text-xs text-slate-500">الواتساب</small>

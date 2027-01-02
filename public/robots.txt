@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://shamel-shop-and-track.lovable.app/sitemap.xml
